@@ -1,3 +1,3 @@
 export default function HomePage() {
-  return <main>Academic Pavilon</main>;
+  return <main>Nugi Innovation</main>;
 }

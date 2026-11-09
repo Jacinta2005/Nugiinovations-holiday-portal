@@ -1,4 +1,4 @@
-# Academic Pavilon Frontend
+# Nugi Innovation Frontend
 
 Frontend boilerplate. Screens are empty so the frontend team can build them.
 
