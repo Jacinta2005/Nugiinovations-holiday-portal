@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Lato } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster } from "@/components/ui/Toaster";
@@ -62,9 +63,15 @@ const euclidCircularA = localFont({
   variable: "--font-euclid-circular-a",
 });
 
+const lato = Lato({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-lato",
+});
+
 export const metadata: Metadata = {
-  title: "Portal",
-  description: "Portal frontend boilerplate.",
+  title: "Student Holiday Lesson Portal",
+  description: "Nugi Innovations holiday programme for Baron, Viscount and Earl classes.",
 };
 
 export default function RootLayout({
@@ -74,7 +81,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full" data-scroll-behavior="smooth">
-      <body className={`${euclidCircularA.variable} antialiased min-h-full`}>
+      <body className={`${euclidCircularA.variable} ${lato.variable} antialiased min-h-full`}>
         <ErrorBoundaryWrapper>
           <QueryProvider>
             <AuthProvider>

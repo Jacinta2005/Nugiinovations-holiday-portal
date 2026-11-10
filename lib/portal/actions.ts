@@ -1,0 +1,37 @@
+"use server";
+
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { authenticate } from "@/lib/portal/accounts";
+import { sessionCookie } from "@/lib/portal/get-session";
+import { homeForRole, serializeSession } from "@/lib/portal/session";
+
+export type SignInState = { error: string };
+
+export const signIn = async (_prev: SignInState, formData: FormData): Promise<SignInState> => {
+  const username = String(formData.get("username") || "");
+  const password = String(formData.get("password") || "");
+  if (!username.trim() || !password) {
+    return { error: "Please add your username and password." };
+  }
+  const session = authenticate(username, password);
+  if (!session) {
+    return {
+      error: "Please check your password. That password doesn't look right. Try again or ask your tutor for help.",
+    };
+  }
+  const jar = await cookies();
+  jar.set(sessionCookie, serializeSession(session), {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 14,
+  });
+  redirect(homeForRole(session.role));
+};
+
+export const signOut = async () => {
+  const jar = await cookies();
+  jar.delete(sessionCookie);
+  redirect("/login");
+};

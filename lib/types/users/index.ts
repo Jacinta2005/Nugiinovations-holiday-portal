@@ -1,15 +1,17 @@
-// export type UserType = "ADMIN" | "TUTOR" | "STUDENT";
-
 export enum UserType {
   ADMIN = "ADMIN",
   TUTOR = "TUTOR",
-  STUDENT = "STUDENT"
+  STUDENT = "STUDENT",
 }
 
 export interface User {
-  id: string,
-  email: string,
-  phoneNo: string,
-  role: UserType,
+  id: string;
+  email: string;
+  phoneNo: string;
+  role: UserType;
   isActive: boolean;
+  name?: string;
+  username?: string;
+  classTier?: "BARON" | "VISCOUNT" | "EARL";
+  initials?: string;
 }
