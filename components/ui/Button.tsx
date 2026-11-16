@@ -7,10 +7,10 @@ const buttonStyles = cva(
   {
     variants: {
       variant: {
-        primary: "bg-primary text-white hover:bg-primary-hover",
+        primary: "bg-gold text-ink hover:bg-gold-hover",
         secondary: "border border-line bg-white text-ink hover:bg-primary-wash",
-        inverse: "bg-white text-primary hover:bg-primary-soft",
-        ghost: "bg-transparent text-primary hover:bg-primary-soft",
+        inverse: "bg-gold text-ink hover:bg-gold-hover",
+        ghost: "bg-transparent text-ink hover:bg-gold/30",
         muted: "bg-[#eceef5] text-muted",
       },
       size: {

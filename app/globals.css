@@ -2,38 +2,39 @@
 @config "../tailwind.config.js";
 
 @theme {
-  --color-canvas: #f5f6fb;
-  --color-ink: #101928;
-  --color-muted: #667085;
-  --color-subtle: #98a2b3;
-  --color-line: #e6e8f0;
-  --color-primary: #5754f7;
-  --color-primary-hover: #4642e6;
-  --color-primary-deep: #0f017a;
-  --color-primary-soft: #eeedfe;
-  --color-primary-wash: #f4f3ff;
-  --color-hero: #5346ea;
-  --color-gold: #ffd200;
-  --color-cream: #fbf6e4;
-  --color-cream-ink: #8a6414;
+  --color-canvas: #f4f8fc;
+  --color-ink: #101d49;
+  --color-muted: #5c6a86;
+  --color-subtle: #8b97ad;
+  --color-line: #e4e8f0;
+  --color-primary: #101d49;
+  --color-primary-hover: #1a2d66;
+  --color-primary-deep: #0a1434;
+  --color-primary-soft: #e7ecf6;
+  --color-primary-wash: #eef3fa;
+  --color-hero: #101d49;
+  --color-gold: #f5c542;
+  --color-gold-hover: #e3b42b;
+  --color-cream: #fff6d6;
+  --color-cream-ink: #101d49;
   --color-success: #178a56;
   --color-success-soft: #e7f7ef;
   --color-warning: #9a6b12;
   --color-warning-soft: #fff6dc;
   --color-danger: #d14343;
   --color-danger-soft: #fdecec;
-  --font-sans: var(--font-lato), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-euclid-circular-a), var(--font-lato), sans-serif;
-  --shadow-card: 0 10px 30px rgba(16, 25, 40, 0.05);
+  --font-sans: var(--font-quicksand), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-quicksand), ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: 0 10px 30px rgba(16, 29, 73, 0.06);
   --radius-card: 20px;
   --radius-control: 12px;
 }
 
 :root {
-  --background: #ffffff;
-  --foreground: #101928;
+  --background: #f4f8fc;
+  --foreground: #101d49;
   --popover: #ffffff;
-  --popover-foreground: #101928;
+  --popover-foreground: #101d49;
   --border: #e6e8f0;
 }
 
@@ -41,15 +42,15 @@
   body {
     background: var(--color-canvas);
     color: var(--color-ink);
-    font-family: var(--font-lato), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-quicksand), ui-sans-serif, system-ui, sans-serif;
   }
 
   h1,
   h2,
   h3,
   h4 {
-    font-family: var(--font-euclid-circular-a), var(--font-lato), sans-serif;
-    letter-spacing: -0.02em;
+    font-family: var(--font-quicksand), ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.01em;
   }
 
   button:not(:disabled),

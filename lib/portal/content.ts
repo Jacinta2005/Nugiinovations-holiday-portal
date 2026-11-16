@@ -55,7 +55,7 @@ export const courses: Course[] = [
     end: 364,
     done: 0,
     blurb: "Solve problems and build games.",
-    chip: "bg-[#f3e9ff] text-[#7a3ff2]",
+    chip: "bg-[#e7ecf6] text-[#101d49]",
   },
 ];
 

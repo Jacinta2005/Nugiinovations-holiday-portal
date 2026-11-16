@@ -4,22 +4,25 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        canvas: "#f5f6fb",
-        ink: "#101928",
-        muted: "#667085",
-        subtle: "#98a2b3",
-        line: "#e6e8f0",
+        canvas: "#f4f8fc",
+        ink: "#101d49",
+        muted: "#5c6a86",
+        subtle: "#8b97ad",
+        line: "#e4e8f0",
         primary: {
-          DEFAULT: "#5754f7",
-          hover: "#4642e6",
-          deep: "#0f017a",
-          soft: "#eeedfe",
-          wash: "#f4f3ff",
+          DEFAULT: "#101d49",
+          hover: "#1a2d66",
+          deep: "#0a1434",
+          soft: "#e7ecf6",
+          wash: "#eef3fa",
         },
-        hero: "#5346ea",
-        gold: "#ffd200",
-        cream: "#fbf6e4",
-        "cream-ink": "#8a6414",
+        hero: "#101d49",
+        gold: {
+          DEFAULT: "#f5c542",
+          hover: "#e3b42b",
+        },
+        cream: "#fff6d6",
+        "cream-ink": "#101d49",
         success: {
           DEFAULT: "#178a56",
           soft: "#e7f7ef",
@@ -34,11 +37,11 @@ module.exports = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-lato)", "ui-sans-serif", "system-ui", "sans-serif"],
-        display: ["var(--font-euclid-circular-a)", "var(--font-lato)", "sans-serif"],
+        sans: ["var(--font-quicksand)", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["var(--font-quicksand)", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       boxShadow: {
-        card: "0 10px 30px rgba(16, 25, 40, 0.05)",
+        card: "0 10px 30px rgba(16, 29, 73, 0.06)",
       },
       borderRadius: {
         card: "20px",
