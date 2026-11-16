@@ -1,16 +1,15 @@
-import { notFound } from "next/navigation";
-import { ClassPreview } from "@/components/portal/ClassPreview";
-import { LessonView } from "@/components/portal/LessonView";
+import { BaronLesson } from "@/app/baron/lesson";
+import { EarlLesson } from "@/app/earl/lesson";
+import { ViscountLesson } from "@/app/viscount/lesson";
 import { requireRole } from "@/lib/portal/get-session";
 import { UserType } from "@/lib/types/users";
 
 const LessonPage = async ({ params }: { params: Promise<{ day: string }> }) => {
   const session = await requireRole(UserType.STUDENT);
-  if (session.classTier !== "VISCOUNT") return <ClassPreview tier={session.classTier} />;
   const { day } = await params;
-  const value = Number(day);
-  if (!Number.isInteger(value) || value < 1 || value > 365) notFound();
-  return <LessonView day={value} />;
+  if (session.classTier === "BARON") return <BaronLesson />;
+  if (session.classTier === "EARL") return <EarlLesson />;
+  return <ViscountLesson day={day} />;
 };
 
 export default LessonPage;
