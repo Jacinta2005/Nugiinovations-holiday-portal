@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Lato } from "next/font/google";
+import { Fredoka, Lato, Nunito } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster } from "@/components/ui/Toaster";
@@ -69,6 +69,18 @@ const lato = Lato({
   variable: "--font-lato",
 });
 
+const fredoka = Fredoka({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-fredoka",
+});
+
+const nunito = Nunito({
+  subsets: ["latin"],
+  weight: ["700", "800", "900"],
+  variable: "--font-nunito",
+});
+
 export const metadata: Metadata = {
   title: "Student Holiday Lesson Portal",
   description: "Nugi Innovations holiday programme for Baron, Viscount and Earl classes.",
@@ -81,7 +93,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full" data-scroll-behavior="smooth">
-      <body className={`${euclidCircularA.variable} ${lato.variable} antialiased min-h-full`}>
+      <body
+        className={`${euclidCircularA.variable} ${lato.variable} ${fredoka.variable} ${nunito.variable} antialiased min-h-full`}
+      >
         <ErrorBoundaryWrapper>
           <QueryProvider>
             <AuthProvider>
