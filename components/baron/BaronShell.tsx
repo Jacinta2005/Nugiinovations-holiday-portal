@@ -11,18 +11,18 @@ import type { BaronChild } from "@/lib/portal/baron-content";
 
 const destinations = [
   {
-    href: "/student",
+    href: "/student/map",
     label: "Map",
     icon: "/baron/icons/map.svg",
     sound: "map" as const,
-    match: ["/student", "/student/map", "/student/lessons"],
+    match: ["/student/map"],
   },
   {
-    href: "/student/adventure",
+    href: "/student/treasure-trail",
     label: "Trail",
     icon: "/baron/icons/pointer.svg",
     sound: "trail" as const,
-    match: ["/student/adventure", "/student/activities"],
+    match: ["/student/treasure-trail"],
   },
   {
     href: "/student/chest",
@@ -41,9 +41,7 @@ const destinations = [
 ];
 
 const isActive = (pathname: string, match: string[]) =>
-  match.some((href) =>
-    href === "/student" ? pathname === "/student" || pathname === "/student/map" : pathname === href || pathname.startsWith(`${href}/`),
-  );
+  match.some((href) => pathname === href || pathname.startsWith(`${href}/`));
 
 export const BaronShell = ({
   user,
@@ -61,16 +59,26 @@ export const BaronShell = ({
   const pathname = usePathname();
   const hideChrome = pathname === "/student/who";
   const hideBottomNav =
-    hideChrome || /\/student\/lessons\/hello-computer\/(play|do|review)/.test(pathname);
+    hideChrome ||
+    pathname === "/student/map" ||
+    /\/student\/lessons\/hello-computer\/(play|do|review|watch|tap-computer|draw-computer|star-time|quiz)/.test(
+      pathname,
+    );
+  const hideScenery = hideChrome || pathname === "/student/map";
+  const quietScenery =
+    pathname === "/student/together" ||
+    pathname === "/student/adventure" ||
+    pathname === "/student/treasure-trail" ||
+    pathname === "/student/break";
   const { progress } = useBaronLearning();
   const textLarge = progress.settings.textSize === "large";
 
   return (
     <div
       data-class="baron"
-      className={cn("relative min-h-dvh overflow-x-hidden", textLarge && "text-[17px] md:text-[18px]")}
+      className={cn("relative min-h-dvh overflow-x-hidden", textLarge && "text-[16px] md:text-[17px]")}
     >
-      {showScenery ? <WorldScenery /> : null}
+      {showScenery && !hideScenery ? <WorldScenery quiet={quietScenery} /> : null}
       <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[1194px] flex-col gap-6 p-4 md:gap-6 md:p-8">
         {!hideChrome && child ? (
           <div className="sr-only">
@@ -79,7 +87,7 @@ export const BaronShell = ({
         ) : null}
         <div className="flex flex-1 flex-col">{children}</div>
         {showNav && !hideBottomNav ? (
-          <nav className="relative z-10 flex h-20 items-center justify-center gap-4 md:gap-6">
+          <nav className="relative z-10 flex h-16 items-center justify-center gap-2 md:gap-4">
             {destinations.map((item) => {
               const active = isActive(pathname, item.match);
               return (
@@ -87,7 +95,7 @@ export const BaronShell = ({
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "baron-interactive flex items-center gap-3 rounded-[20px] border-2 px-[22px] py-3 font-black text-[20px] text-[var(--baron-midnight)] shadow-[0_5px_0_0_var(--baron-shadow)]",
+                    "baron-interactive flex items-center gap-2 rounded-[16px] border-2 px-3 py-2 text-sm font-black text-[var(--baron-midnight)] shadow-[0_4px_0_0_var(--baron-shadow)] md:px-4 md:text-base",
                     active
                       ? "border-[var(--baron-midnight)] bg-[var(--baron-blueberry)]"
                       : "border-[var(--baron-pebble)] bg-white",
@@ -97,7 +105,7 @@ export const BaronShell = ({
                     playBaronSfx(baronButtonSounds[item.sound]);
                   }}
                 >
-                  <img src={item.icon} alt="" className="size-10" />
+                  <img src={item.icon} alt="" className="size-6 md:size-7" />
                   {item.label}
                 </Link>
               );

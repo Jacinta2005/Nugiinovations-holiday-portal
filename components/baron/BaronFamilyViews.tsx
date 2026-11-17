@@ -23,13 +23,13 @@ export const WhoPlayingView = () => {
       <div className="relative z-10">
         <Logo className="h-10" />
       </div>
-      <div className="relative z-10 flex h-[72px] w-full items-center gap-4 md:gap-6">
+      <div className="relative z-10 flex h-[56px] w-full items-center gap-2 md:gap-4">
         <form action={signOut}>
-          <BaronSecondaryButton type="submit" className="w-[144px]">
+          <BaronSecondaryButton type="submit" className="w-[112px]">
             Back
           </BaronSecondaryButton>
         </form>
-        <h1 className="baron-display min-w-0 flex-1 text-3xl font-semibold md:text-[40px]">Who&apos;s playing?</h1>
+        <h1 className="baron-display min-w-0 flex-1 text-xl font-semibold md:text-[24px]">Who&apos;s playing?</h1>
         <BaronSpeakerButton text="Who's playing? Pick your explorer." />
       </div>
       <div className="relative z-10 flex flex-1 flex-col gap-6">
@@ -50,7 +50,7 @@ export const WhoPlayingView = () => {
               style={selected !== child.id ? { backgroundColor: child.colour } : undefined}
             >
               <img src={child.avatar} alt="" className="size-40 object-contain" />
-              <span className="baron-display mt-2 text-[28px] font-semibold">{child.name}</span>
+              <span className="baron-display mt-2 text-xl font-semibold">{child.name}</span>
             </button>
           ))}
           <Link
@@ -62,14 +62,14 @@ export const WhoPlayingView = () => {
             }}
           >
             <img src="/baron/icons/add.svg" alt="" className="size-16" />
-            <span className="baron-display text-[28px] font-semibold">Add</span>
+            <span className="baron-display text-xl font-semibold">Add</span>
           </Link>
         </div>
         <div className="mt-auto flex items-end justify-between gap-4">
           <Pixel size="md" />
           <Link href="/student/parent" className="baron-interactive mb-2 flex h-[72px] w-[160px] items-center justify-center gap-4 rounded-[20px] bg-[var(--baron-paper)]">
             <img src="/baron/icons/grown-ups.svg" alt="" className="size-8" />
-            <span className="text-lg font-black">Grown-ups</span>
+            <span className="text-sm font-black">Grown-ups</span>
           </Link>
         </div>
       </div>
@@ -127,7 +127,7 @@ export const AddChildView = () => {
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="mt-3 w-full rounded-[20px] border-2 border-[var(--baron-midnight)] bg-white px-4 py-4 text-xl font-black"
+              className="mt-3 w-full rounded-[20px] border-2 border-[var(--baron-midnight)] bg-white px-4 py-4 text-base font-black"
               placeholder="Explorer name"
               maxLength={20}
             />
@@ -197,7 +197,7 @@ export const AddChildView = () => {
               <img src={avatar.src} alt="" className="size-32 object-contain md:size-36" />
             </div>
           </div>
-          <p className="baron-display text-[32px] font-semibold">{name.trim() || "Explorer"}</p>
+          <p className="baron-display text-[22px] font-semibold">{name.trim() || "Explorer"}</p>
           <Pixel size="md" />
         </div>
       </div>
@@ -210,13 +210,47 @@ export const AddChildView = () => {
   );
 };
 
+/**
+ * In-lesson path — Figma “My adventure”.
+ * Labels match the design; each stop opens the matching Hello Computer stage.
+ */
 const adventureStops = [
-  { id: "watch", label: "Hello", href: stagePath("hello-computer", "watch"), icon: "/baron/scenery/tree-1.svg" },
-  { id: "tap-computer", label: "Paint", href: stagePath("hello-computer", "tap-computer"), icon: "/baron/icons/star.svg" },
-  { id: "draw-computer", label: "Click", href: stagePath("hello-computer", "draw-computer"), icon: "/baron/icons/pointer.svg" },
-  { id: "star-time", label: "Draw", href: stagePath("hello-computer", "star-time"), icon: "/baron/icons/star.svg" },
-  { id: "treasure-trail", label: "Create", href: stagePath("hello-computer", "treasure-trail"), icon: "/baron/icons/map.svg" },
-] as const;
+  {
+    id: "watch" as const,
+    label: "Hello",
+    href: stagePath("hello-computer", "watch"),
+    deco: "/baron/icons/star.svg",
+    sound: "click-soft" as const,
+  },
+  {
+    id: "tap-computer" as const,
+    label: "Point",
+    href: stagePath("hello-computer", "tap-computer"),
+    deco: "/baron/icons/star.svg",
+    sound: "tap" as const,
+  },
+  {
+    id: "draw-computer" as const,
+    label: "Click",
+    href: stagePath("hello-computer", "draw-computer"),
+    deco: "/baron/icons/pointer.svg",
+    sound: "pop" as const,
+  },
+  {
+    id: "star-time" as const,
+    label: "Draw",
+    href: stagePath("hello-computer", "star-time"),
+    deco: "/baron/icons/pencil.svg",
+    sound: "star" as const,
+  },
+  {
+    id: "quiz" as const,
+    label: "Create",
+    href: stagePath("hello-computer", "quiz"),
+    deco: "/baron/icons/map.svg",
+    sound: "pages" as const,
+  },
+];
 
 export const MyAdventureView = () => {
   const { progress, stageState, currentStage, canEnter, childId } = useBaronLearning();
@@ -228,74 +262,138 @@ export const MyAdventureView = () => {
     return stagePath("hello-computer", currentStage as never);
   }, [currentStage, progress.lessonComplete]);
 
+  // Stagger stops along the winding path (no overlap)
+  const stopSpots = [
+    { left: "8%", top: "58%" },
+    { left: "28%", top: "42%" },
+    { left: "48%", top: "34%" },
+    { left: "68%", top: "40%" },
+    { left: "86%", top: "28%" },
+  ];
+
   return (
-    <div className="flex flex-1 flex-col gap-4">
+    <div className="relative z-10 flex flex-1 flex-col gap-3">
       <BaronPageHeader
         title="My adventure"
         backHref="/student"
-        speakText="My adventure. Look how far you have come. Keep exploring!"
+        speakText="My adventure. Look how far you have come in this lesson. Keep exploring!"
       />
-      <div className="relative z-10 flex items-center gap-3">
-        <img src={child?.avatar || "/baron/avatars/maya-lg.svg"} alt="" className="size-14 rounded-full border-2 border-[var(--baron-midnight)] bg-white object-contain" />
-        <div className="flex items-center gap-2 rounded-[18px] bg-white/80 px-3 py-2">
+
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative">
+          <img
+            src={child?.avatar || "/baron/avatars/maya-lg.svg"}
+            alt=""
+            className="size-14 rounded-full border-2 border-[var(--baron-midnight)] bg-white object-contain"
+          />
+          {progress.completedStages.length > 0 ? (
+            <span className="absolute -bottom-1 -right-1 flex size-6 items-center justify-center rounded-full bg-[var(--baron-mint)] border-2 border-[var(--baron-midnight)]">
+              <img src="/baron/icons/check.svg" alt="" className="size-3.5" />
+            </span>
+          ) : null}
+        </div>
+        <div className="flex items-center gap-2 rounded-[18px] bg-white/90 px-3 py-2 shadow-[0_3px_0_rgba(38,52,81,0.08)]">
           <img src="/baron/icons/star.svg" alt="" className="size-7" />
-          <span className="baron-display text-2xl font-semibold">{progress.stars} stars</span>
+          <span className="baron-display text-xl font-semibold md:text-2xl">{progress.stars} stars</span>
         </div>
       </div>
 
-      <div className="relative z-10 mx-auto w-full max-w-4xl flex-1">
-        <div className="relative min-h-[340px] overflow-hidden rounded-[32px] border-[3px] border-[var(--baron-midnight)]/10 bg-white/25 p-4 md:min-h-[400px] md:p-8">
-          <div className="absolute left-[8%] right-[8%] top-[48%] h-6 rounded-full bg-[var(--baron-paper)] opacity-90" />
-          <div className="relative z-10 flex flex-wrap items-end justify-between gap-4 pt-8">
-            {adventureStops.map((stop, index) => {
-              const state = stageState(stop.id);
-              const open = canEnter(stop.id) || state !== "locked";
-              return (
-                <div key={stop.id} className="flex flex-1 flex-col items-center gap-2" style={{ marginTop: index % 2 === 0 ? 0 : 36 }}>
-                  {index === 1 || index === 2 ? (
-                    <img src="/baron/icons/star.svg" alt="" className="size-6 opacity-70" />
-                  ) : (
-                    <img src={stop.icon} alt="" className="h-10 w-auto opacity-80" />
-                  )}
+      <div className="relative mx-auto w-full max-w-5xl flex-1">
+        <div className="relative min-h-[400px] md:min-h-[460px]">
+          {/* Path sits in clear space above the footer — no overlap with CTA */}
+          <svg
+            className="pointer-events-none absolute inset-x-[2%] top-[18%] h-[58%] w-[96%]"
+            viewBox="0 0 100 40"
+            preserveAspectRatio="none"
+            aria-hidden
+          >
+            <path
+              d="M4 32 C 18 28, 22 18, 32 16 S 48 10, 52 14 S 68 22, 72 18 S 88 8, 96 10"
+              fill="none"
+              stroke="#F7F1E4"
+              strokeWidth="8"
+              strokeLinecap="round"
+            />
+            <path
+              d="M4 32 C 18 28, 22 18, 32 16 S 48 10, 52 14 S 68 22, 72 18 S 88 8, 96 10"
+              fill="none"
+              stroke="white"
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+          </svg>
+
+          {adventureStops.map((stop, index) => {
+            const state = stageState(stop.id);
+            const open = canEnter(stop.id) || state !== "locked" || progress.lessonComplete;
+            const done = state === "done" || (stop.id === "quiz" && progress.lessonComplete);
+            const current =
+              state === "current" ||
+              (!done && open && !progress.lessonComplete && currentStage === stop.id);
+            const spot = stopSpots[index];
+            return (
+              <div
+                key={stop.id}
+                className="absolute z-10 flex w-[76px] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 md:w-[92px]"
+                style={{ left: spot.left, top: spot.top }}
+              >
+                <img
+                  src={done || current ? "/baron/icons/star.svg" : stop.deco}
+                  alt=""
+                  className="h-7 w-7 object-contain opacity-90 md:h-8 md:w-8"
+                />
+                {open ? (
                   <Link
-                    href={open ? stop.href : "#"}
+                    href={stop.href}
                     onClick={() => {
-                      if (!open) return;
                       unlockBaronAudio();
-                      playBaronSfx(state === "locked" ? "lock" : "trail");
+                      playBaronSfx(stop.sound);
                     }}
                     className={cn(
-                      "baron-interactive flex size-16 items-center justify-center rounded-[22px] border-[3px] border-[var(--baron-midnight)] md:size-20",
-                      state === "done" && "rounded-full bg-[var(--baron-mint)]",
-                      state === "current" && "bg-[var(--baron-blueberry)] shadow-[0_5px_0_0_var(--baron-shadow)]",
-                      state === "locked" && "pointer-events-none bg-[#e6e9ef] opacity-70",
+                      "baron-interactive flex size-14 items-center justify-center border-[3px] border-[var(--baron-midnight)] md:size-16",
+                      done && "rounded-full bg-[var(--baron-mint)]",
+                      current && !done && "rounded-[18px] bg-[var(--baron-blueberry)] shadow-[0_5px_0_0_var(--baron-shadow)]",
+                      !done && !current && "rounded-[18px] bg-white",
                     )}
-                    aria-disabled={!open}
+                    aria-label={`${stop.label}, ${done ? "finished" : current ? "play here" : "open"}`}
                   >
-                    {state === "done" ? (
-                      <img src="/baron/icons/check.svg" alt="" className="size-8" />
-                    ) : state === "locked" ? (
-                      <img src="/baron/icons/lock.svg" alt="" className="size-8" />
+                    {done ? (
+                      <img src="/baron/icons/check.svg" alt="" className="size-7" />
                     ) : (
-                      <img src="/baron/icons/pointer.svg" alt="" className="size-8" />
+                      <img src="/baron/icons/pointer.svg" alt="" className="size-7" />
                     )}
                   </Link>
-                  <span className="baron-display text-lg font-semibold md:text-xl">{stop.label}</span>
-                </div>
-              );
-            })}
+                ) : (
+                  <div
+                    className="flex size-14 items-center justify-center rounded-[18px] border-[3px] border-[var(--baron-midnight)] bg-[#e6e9ef] md:size-16"
+                    aria-label={`${stop.label}, locked`}
+                  >
+                    <img src="/baron/icons/lock.svg" alt="" className="size-7 opacity-70" />
+                  </div>
+                )}
+                <span className="baron-display rounded-full bg-white/80 px-2 text-center text-base font-semibold leading-tight md:text-lg">
+                  {stop.label}
+                </span>
+              </div>
+            );
+          })}
+
+          <div className="absolute bottom-16 left-2 z-10 flex items-end gap-2 md:bottom-14 md:left-4 md:gap-3">
+            <Pixel size="md" interactive={false} />
+            <img src="/baron/devices/computer.svg" alt="" className="mb-2 size-12 md:size-14" />
           </div>
-          <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
-            <div className="flex items-end gap-3">
-              <img src="/baron/devices/computer.svg" alt="" className="size-16" />
-              <Pixel size="md" />
+
+          <div className="absolute bottom-16 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-1 md:bottom-14">
+            <div className="flex items-center gap-2 rounded-[16px] border-2 border-[var(--baron-midnight)] bg-[var(--baron-sunshine)] px-3 py-1.5">
+              <img src="/baron/icons/pointer.svg" alt="" className="size-5" />
+              <span className="text-sm font-black">Computer explorer</span>
             </div>
-            <p className="baron-display text-2xl font-semibold">Look how far!</p>
+            <p className="baron-display text-xl font-semibold md:text-[22px]">Look how far!</p>
           </div>
         </div>
       </div>
 
-      <div className="relative z-10 flex justify-center pb-2">
+      <div className="relative z-10 flex justify-center pb-1">
         <BaronPrimaryButton href={continueHref} className="w-[300px] max-w-full">
           Keep exploring
         </BaronPrimaryButton>

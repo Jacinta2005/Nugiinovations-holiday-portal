@@ -1,12 +1,8 @@
 export {
-  BaronUnitMapView,
-  BaronLessonHubView,
   BaronLessonStageView,
   BaronQuizResultsView,
   BaronChestView,
-  BaronWordWallView,
   BaronCreationsView,
-  BaronTogetherView,
   BaronProgressView,
   BaronCertificateView,
   BaronSettingsView,
@@ -28,4 +24,3 @@ export {
   PictureWordsView,
   GrowingGardenView,
 } from "@/components/baron/BaronLessonScreens";
-

@@ -1,60 +1,683 @@
 "use client";
 
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BaronPageHeader, BaronPrimaryButton } from "@/components/baron/BaronControls";
-import { Pixel } from "@/components/baron/Pixel";
+import { Pixel, type PixelPose } from "@/components/baron/Pixel";
+import { FunComputer } from "@/components/baron/FunComputer";
+import { ConfettiBurst } from "@/components/baron/ConfettiBurst";
+import { playBaronSfx, stopBaronCheer, unlockBaronAudio } from "@/lib/portal/baron-audio";
+import { speakBaron, stopBaronSpeech, type BaronSpeakStyle } from "@/lib/portal/baron-speak";
+import { useBaronLearning } from "@/components/baron/BaronLearningState";
+import { cn } from "@/lib/utils";
 
-export const BaronBreakView = () => (
-  <div className="flex flex-1 flex-col gap-6">
-    <BaronPageHeader
-      title="Break time"
-      backHref="/student"
-      speakText="Break time. Stretch, breathe, and rest your eyes. Tap I'm ready when you want to keep learning."
-    />
-    <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-6">
-      <Pixel size="lg" />
-      <p className="baron-display text-center text-[32px] font-semibold">Stretch and breathe</p>
-      <p className="text-center text-lg font-extrabold">Reach up high · Take a calm breath</p>
-      <BaronPrimaryButton href="/student">I&apos;m ready</BaronPrimaryButton>
+type StretchId = PixelPose;
+type Phase = "pick" | "instruct" | "countdown" | "go" | "cheer";
+
+type StretchDef = {
+  id: StretchId;
+  label: string;
+  icon: "circle" | "star" | "leaf" | "eyes";
+  /** Full task instruction — spoken completely before countdown. */
+  speak: string;
+  action: "tap" | "hold" | "breathe" | "blink";
+  /** Short cues spoken during the stretch (TTS-friendly, no ellipsis). */
+  beats: string[];
+  duration: number;
+};
+
+const stretches: StretchDef[] = [
+  {
+    id: "reach",
+    label: "Reach up",
+    icon: "circle",
+    speak: "Reach up high with Pixel. Tap the big button when your hands are up.",
+    action: "tap",
+    beats: ["Arms up.", "Higher.", "Keep reaching.", "Hold the stretch."],
+    duration: 5000,
+  },
+  {
+    id: "wiggle",
+    label: "Wiggle fingers",
+    icon: "star",
+    speak: "Wiggle your fingers, and tap along with Pixel.",
+    action: "tap",
+    beats: ["Wiggle.", "Fingers.", "Keep wiggling.", "Almost there."],
+    duration: 5000,
+  },
+  {
+    id: "rest",
+    label: "Rest your eyes",
+    icon: "eyes",
+    speak: "Rest your eyes. Tap when you close them. Then tap when you open.",
+    action: "blink",
+    beats: ["Get ready.", "Close your eyes and tap.", "Keep resting.", "Open gently and tap."],
+    duration: 5200,
+  },
+  {
+    id: "breathe",
+    label: "Breathe easy",
+    icon: "leaf",
+    speak: "Breathe with Pixel. Hold the big button as you breathe in and out.",
+    action: "breathe",
+    beats: ["Breathe in.", "Hold.", "Breathe out.", "Nice and calm."],
+    duration: 6500,
+  },
+];
+
+const TAPS_NEEDED = 6;
+const BLINKS_NEEDED = 2;
+
+const StretchIcon = ({ kind, className }: { kind: StretchDef["icon"]; className?: string }) => {
+  if (kind === "circle") {
+    return (
+      <svg viewBox="0 0 24 24" className={cn("size-7", className)} fill="none" aria-hidden>
+        <circle cx="12" cy="12" r="8" stroke="#263451" strokeWidth="2.5" />
+      </svg>
+    );
+  }
+  if (kind === "star") return <img src="/baron/icons/star.svg" alt="" className={cn("size-7", className)} />;
+  if (kind === "eyes") {
+    return (
+      <svg viewBox="0 0 28 16" className={cn("h-5 w-8", className)} fill="none" aria-hidden>
+        <ellipse cx="7" cy="8" rx="5" ry="6" stroke="#263451" strokeWidth="2.2" />
+        <ellipse cx="21" cy="8" rx="5" ry="6" stroke="#263451" strokeWidth="2.2" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" className={cn("size-7", className)} fill="none" aria-hidden>
+      <path d="M12 4 C 16 8, 18 12, 12 20 C 6 12, 8 8, 12 4 Z" stroke="#263451" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M12 8 V 16" stroke="#263451" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+};
+
+export const BaronBreakView = () => {
+  const { progress } = useBaronLearning();
+  const volume = progress.settings.volume;
+  const readAloud = progress.settings.readAloud;
+
+  const [done, setDone] = useState<StretchId[]>([]);
+  const [phase, setPhase] = useState<Phase>("pick");
+  const [activeId, setActiveId] = useState<StretchId | null>(null);
+  const [count, setCount] = useState(3);
+  const [beat, setBeat] = useState("");
+  const [taps, setTaps] = useState(0);
+  const [holdPct, setHoldPct] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const [cheerKey, setCheerKey] = useState(0);
+  const [starsEarned, setStarsEarned] = useState(0);
+
+  const followRef = useRef(false);
+  const holding = useRef(false);
+  const holdTimer = useRef<number | null>(null);
+  const doneRef = useRef<StretchId[]>([]);
+  const startStretchRef = useRef<(id: StretchId) => void>(() => undefined);
+  const speechGen = useRef(0);
+  const finishingRef = useRef(false);
+
+  const active = stretches.find((s) => s.id === activeId) || null;
+  const allDone = done.length >= stretches.length;
+  const pose = phase === "go" || phase === "cheer" ? activeId ?? undefined : undefined;
+
+  useEffect(() => {
+    doneRef.current = done;
+  }, [done]);
+
+  useEffect(() => () => stopBaronSpeech(), []);
+
+  const clearHold = () => {
+    holding.current = false;
+    if (holdTimer.current) {
+      window.clearTimeout(holdTimer.current);
+      holdTimer.current = null;
+    }
+  };
+
+  /** Speak only when read-aloud is on; always invokes onEnd so flow keeps moving. */
+  const speakLine = useCallback(
+    (text: string, style: BaronSpeakStyle, onEnd?: () => void) => {
+      if (!readAloud) {
+        onEnd?.();
+        return;
+      }
+      const gen = speechGen.current;
+      speakBaron(text, volume, {
+        chime: false,
+        style,
+        onEnd: () => {
+          if (speechGen.current !== gen) return;
+          onEnd?.();
+        },
+      });
+    },
+    [readAloud, volume],
+  );
+
+  const finishStretch = useCallback(
+    (id: StretchId) => {
+      // Only cheer AFTER the stretch — never while guide cues are still speaking
+      if (finishingRef.current) return;
+      finishingRef.current = true;
+      clearHold();
+
+      // Invalidate guide/countdown loops and cut any in-progress cue immediately
+      speechGen.current += 1;
+      stopBaronSpeech();
+      stopBaronCheer();
+
+      setDone((prev) => {
+        const next = prev.includes(id) ? prev : [...prev, id];
+        doneRef.current = next;
+        return next;
+      });
+      const completedAll = doneRef.current.length >= stretches.length;
+      setPhase("cheer");
+      setBeat("You did it!");
+      setCheerKey((k) => k + 1);
+      setStarsEarned((s) => s + 1);
+      unlockBaronAudio();
+
+      let settled = false;
+      const afterCheer = () => {
+        if (settled) return;
+        settled = true;
+        finishingRef.current = false;
+        setPhase("pick");
+        setActiveId(null);
+        setTaps(0);
+        setHoldPct(0);
+        setCombo(0);
+        setBeat("");
+
+        if (!followRef.current) return;
+        const remaining = stretches.filter((s) => !doneRef.current.includes(s.id));
+        if (remaining.length) {
+          window.setTimeout(() => startStretchRef.current(remaining[0].id), 400);
+        } else {
+          followRef.current = false;
+          speakLine("Stretch break complete. Great job.", "cheer");
+        }
+      };
+
+      // Brief gap so the last guide line is fully gone before the cheer
+      window.setTimeout(() => {
+        playBaronSfx(completedAll ? "celebrate" : "success");
+        speakLine(completedAll ? "You did it! Great job!" : "You did it.", "cheer", () => {
+          window.setTimeout(afterCheer, 400);
+        });
+      }, 220);
+      window.setTimeout(afterCheer, 3200);
+    },
+    [speakLine],
+  );
+
+  const startStretch = useCallback(
+    (id: StretchId) => {
+      const stretch = stretches.find((s) => s.id === id);
+      if (!stretch) return;
+      finishingRef.current = false;
+      speechGen.current += 1;
+      const gen = speechGen.current;
+      stopBaronSpeech();
+      stopBaronCheer();
+      unlockBaronAudio();
+      playBaronSfx("click-soft");
+      setActiveId(id);
+      setPhase("instruct");
+      setCount(3);
+      setTaps(0);
+      setHoldPct(0);
+      setCombo(0);
+      setBeat(stretch.label);
+
+      let began = false;
+      const beginCountdown = () => {
+        if (began || speechGen.current !== gen) return;
+        began = true;
+        setCount(3);
+        setBeat("3");
+        setPhase("countdown");
+      };
+
+      // Calm guide voice during the task — no cheer SFX/voice until finishStretch
+      speakLine(stretch.speak, "task", beginCountdown);
+      // Fallback if onEnd never fires (paced for slower stretch voice)
+      window.setTimeout(beginCountdown, Math.min(12000, 2800 + stretch.speak.length * 75));
+    },
+    [speakLine],
+  );
+
+  useEffect(() => {
+    startStretchRef.current = startStretch;
+  }, [startStretch]);
+
+  const speakLineRef = useRef(speakLine);
+  speakLineRef.current = speakLine;
+  const finishStretchRef = useRef(finishStretch);
+  finishStretchRef.current = finishStretch;
+
+  /** Wait for a line to finish (or a safety timeout) before continuing. */
+  const speakAndWait = useCallback((text: string, style: BaronSpeakStyle = "playful", waitMs = 2200) => {
+    return new Promise<void>((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        resolve();
+      };
+      speakLineRef.current(text, style, finish);
+      window.setTimeout(finish, waitMs);
+    });
+  }, []);
+
+  // Countdown 3-2-1-Go — each number waits to finish before the next (no overlap / skip bug)
+  useEffect(() => {
+    if (phase !== "countdown" || !activeId) return;
+
+    let cancelled = false;
+    const gen = speechGen.current;
+    const stretch = stretches.find((s) => s.id === activeId);
+
+    const run = async () => {
+      const steps: { n: number; say: string }[] = [
+        { n: 3, say: "Three" },
+        { n: 2, say: "Two" },
+        { n: 1, say: "One" },
+      ];
+
+      for (const step of steps) {
+        if (cancelled || speechGen.current !== gen) return;
+        setCount(step.n);
+        setBeat(String(step.n));
+        playBaronSfx("click-soft");
+        await speakAndWait(step.say, "task", 1800);
+        // Small pause so numbers don't slam together
+        await new Promise((r) => window.setTimeout(r, 280));
+      }
+
+      if (cancelled || speechGen.current !== gen) return;
+      setCount(0);
+      setBeat("Go!");
+      playBaronSfx("tap");
+      await speakAndWait("Go", "task", 1400);
+
+      if (cancelled || speechGen.current !== gen) return;
+      setPhase("go");
+      setBeat(stretch?.beats[0] || "Go!");
+    };
+
+    void run();
+    return () => {
+      cancelled = true;
+      stopBaronSpeech();
+    };
+  }, [phase, activeId, speakAndWait]);
+
+  // Speak each beat cue during the stretch — calm guide voice only (no cheer style)
+  useEffect(() => {
+    if (phase !== "go" || !active) return;
+
+    let cancelled = false;
+    const gen = speechGen.current;
+    const stretchId = active.id;
+    const lines = active.beats;
+
+    const run = async () => {
+      for (let i = 0; i < lines.length; i += 1) {
+        if (cancelled || speechGen.current !== gen) return;
+        setBeat(lines[i]);
+        await speakAndWait(lines[i], "task", 2800);
+        if (i < lines.length - 1) {
+          await new Promise((r) => window.setTimeout(r, 350));
+        }
+      }
+      if (cancelled || speechGen.current !== gen) return;
+      await new Promise((r) => window.setTimeout(r, 400));
+      if (cancelled || speechGen.current !== gen) return;
+      finishStretchRef.current(stretchId);
+    };
+
+    void run();
+    return () => {
+      cancelled = true;
+    };
+  }, [phase, active, speakAndWait]);
+
+  const onPlayPadDown = () => {
+    if (phase !== "go" || !active || finishingRef.current) return;
+    unlockBaronAudio();
+
+    if (active.action === "tap") {
+      playBaronSfx("tap");
+      setCombo((c) => c + 1);
+      setTaps((t) => {
+        const next = t + 1;
+        if (next >= TAPS_NEEDED) finishStretch(active.id);
+        return next;
+      });
+      return;
+    }
+
+    if (active.action === "breathe" || active.action === "hold") {
+      holding.current = true;
+      playBaronSfx("click-soft");
+      const tick = () => {
+        if (!holding.current) return;
+        setHoldPct((p) => {
+          const next = Math.min(100, p + 2.6);
+          if (next >= 100) {
+            holding.current = false;
+            finishStretch(active.id);
+          }
+          return next;
+        });
+        holdTimer.current = window.setTimeout(tick, 40);
+      };
+      tick();
+      return;
+    }
+
+    if (active.action === "blink") {
+      playBaronSfx("click-soft");
+      setCombo((c) => c + 1);
+      setTaps((t) => {
+        const next = t + 1;
+        if (next >= BLINKS_NEEDED) finishStretch(active.id);
+        return next;
+      });
+    }
+  };
+
+  const onPlayPadUp = () => clearHold();
+
+  const ringPct =
+    phase === "go" && active
+      ? active.action === "tap"
+        ? (taps / TAPS_NEEDED) * 100
+        : active.action === "blink"
+          ? (taps / BLINKS_NEEDED) * 100
+          : active.action === "breathe" || active.action === "hold"
+            ? holdPct
+            : 0
+      : phase === "cheer"
+        ? 100
+        : 0;
+
+  return (
+    <div className="relative z-10 flex flex-1 flex-col gap-3">
+      <BaronPageHeader
+        title="Stretch with Pixel"
+        backHref="/student"
+        speakStyle="task"
+        speakText="Stretch with Pixel. Pick a stretch, or tap Follow Pixel. Listen to each task, then move along."
+      />
+
+      <div className="relative mx-auto flex w-full max-w-xl flex-col items-center gap-1">
+        <div className="flex w-full items-center gap-3">
+          <div className="h-3 flex-1 overflow-hidden rounded-full border-2 border-[var(--baron-midnight)] bg-white/90">
+            <div
+              className="h-full rounded-full bg-[var(--baron-mint)] transition-all duration-500"
+              style={{ width: `${(done.length / stretches.length) * 100}%` }}
+            />
+          </div>
+          <span className="flex shrink-0 items-center gap-1 text-sm font-black">
+            <img src="/baron/icons/star.svg" alt="" className="size-5" />
+            {starsEarned}
+          </span>
+          <span className="shrink-0 text-sm font-black">
+            {done.length}/{stretches.length}
+          </span>
+        </div>
+        {combo > 2 && phase === "go" ? (
+          <p className="baron-display text-sm font-semibold text-[var(--baron-midnight)]/80">Keep going ×{combo}</p>
+        ) : null}
+      </div>
+
+      <div className="relative mx-auto min-h-0 w-full max-w-5xl flex-1">
+        <div className="relative h-full min-h-[500px] overflow-hidden md:min-h-[560px]">
+          <div className="pointer-events-none absolute inset-0" aria-hidden>
+            <img src="/baron/scenery/hill-distant.svg" alt="" className="absolute bottom-[16%] left-[-14%] h-[58%] w-[75%] max-w-none object-cover" />
+            <img src="/baron/scenery/hill-meadow.svg" alt="" className="absolute bottom-[10%] right-[-12%] h-[62%] w-[78%] max-w-none object-cover" />
+            <img src="/baron/scenery/shore.svg" alt="" className="absolute bottom-0 left-[-8%] h-[40%] w-[116%] max-w-none object-cover" />
+            <img src="/baron/scenery/trail.svg" alt="" className="absolute bottom-[3%] left-0 h-[18%] w-full object-contain opacity-90" />
+            <img src="/baron/scenery/tree-1.svg" alt="" className="absolute bottom-[28%] left-1 h-[24%] w-auto" />
+            <img src="/baron/scenery/tree-1.svg" alt="" className="absolute bottom-[24%] right-2 h-[22%] w-auto" />
+            <img src="/baron/scenery/tree-2.svg" alt="" className="absolute bottom-[14%] right-[12%] h-[16%] w-auto" />
+            <img src="/baron/scenery/flower.svg" alt="" className="baron-bounce-soft absolute bottom-[9%] left-[8%] h-12 w-auto" />
+            <img src="/baron/scenery/flower.svg" alt="" className="baron-bounce-soft absolute bottom-[12%] left-[26%] h-11 w-auto [animation-delay:0.4s]" />
+            <img src="/baron/scenery/flower.svg" alt="" className="baron-bounce-soft absolute bottom-[10%] right-[20%] h-12 w-auto [animation-delay:0.8s]" />
+            <img src="/baron/devices/computer.svg" alt="" className="absolute bottom-[7%] left-[12%] size-11 opacity-90" />
+          </div>
+
+          {(phase === "cheer" || allDone) && (
+            <ConfettiBurst
+              active
+              count={phase === "cheer" ? 100 : 160}
+              replayKey={cheerKey}
+              // Stretch owns celebrate SFX itself — keep confetti quiet so crowd cheer never stacks
+              withCheer={false}
+            />
+          )}
+
+          {/* Stretch cards */}
+          <div className="relative z-20 mx-auto mt-2 grid max-w-3xl grid-cols-2 gap-3 px-3 sm:grid-cols-4 md:mt-3 md:gap-4">
+            {stretches.map((s) => {
+              const completed = done.includes(s.id);
+              const isLive = activeId === s.id && phase !== "pick";
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  disabled={phase === "instruct" || phase === "countdown" || phase === "go" || phase === "cheer"}
+                  onClick={() => {
+                    followRef.current = false;
+                    startStretch(s.id);
+                  }}
+                  className={cn(
+                    "baron-interactive relative flex flex-col items-center gap-2 rounded-[22px] border-[3px] border-[var(--baron-midnight)] bg-white/90 px-2 py-3 shadow-[0_5px_0_0_var(--baron-shadow)]",
+                    completed && "bg-[var(--baron-mint)]/90",
+                    isLive && "bg-[var(--baron-sunshine)] ring-4 ring-[var(--baron-blueberry)]/60",
+                  )}
+                  aria-label={s.label}
+                >
+                  <StretchIcon kind={s.icon} />
+                  <span className="baron-display text-center text-sm font-semibold leading-tight md:text-base">{s.label}</span>
+                  {completed ? (
+                    <img src="/baron/icons/check.svg" alt="" className="absolute -right-1 -top-1 size-6 rounded-full bg-white p-0.5" />
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Pixel stage + play pad */}
+          <div className="absolute inset-x-0 bottom-2 z-10 flex flex-col items-center gap-2 md:bottom-3">
+            {(phase === "instruct" || phase === "countdown" || phase === "go" || phase === "cheer") && (
+              <p
+                className={cn(
+                  "baron-display max-w-[min(92%,420px)] rounded-full bg-white/95 px-5 py-2 text-center font-semibold shadow-[0_4px_0_rgba(38,52,81,0.1)]",
+                  phase === "instruct" && "bg-[var(--baron-blueberry)]/90 text-base md:text-lg",
+                  phase === "countdown" && "min-w-[72px] text-4xl md:text-5xl",
+                  phase === "go" && "text-xl md:text-2xl",
+                  phase === "cheer" && "bg-[var(--baron-sunshine)] text-xl md:text-2xl",
+                )}
+              >
+                {phase === "instruct"
+                  ? active?.speak || "Listen…"
+                  : phase === "countdown" && count > 0
+                    ? count
+                    : beat || active?.label}
+              </p>
+            )}
+
+            <div className="relative flex flex-col items-center">
+              <svg className="pointer-events-none absolute left-1/2 top-[2%] h-[78%] w-[78%] -translate-x-1/2" viewBox="0 0 100 100" aria-hidden>
+                <circle cx="50" cy="50" r="46" fill="none" stroke="white" strokeOpacity="0.5" strokeWidth="4" />
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="46"
+                  fill="none"
+                  stroke="#64A98C"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                  strokeDasharray={`${(ringPct / 100) * 289} 289`}
+                  transform="rotate(-90 50 50)"
+                  className="transition-[stroke-dasharray] duration-150"
+                />
+              </svg>
+              <img src="/baron/pixel/twinkles.svg" alt="" className="pointer-events-none absolute -left-5 top-1 h-11 w-auto" />
+              <img src="/baron/pixel/twinkles.svg" alt="" className="pointer-events-none absolute -right-3 top-5 h-9 w-auto rotate-12" />
+              <Pixel
+                key={`${activeId ?? "idle"}-${phase === "go" ? "go" : "idle"}`}
+                size="lg"
+                interactive={false}
+                sound={false}
+                pose={pose}
+                onActivate={() => {
+                  if (phase === "pick") {
+                    const next = stretches.find((s) => !done.includes(s.id));
+                    if (next) startStretch(next.id);
+                  } else if (phase === "go") {
+                    onPlayPadDown();
+                    onPlayPadUp();
+                  }
+                }}
+                className="!h-[200px] !w-[216px] md:!h-[240px] md:!w-[256px]"
+              />
+              <div className="mt-[-6px] h-4 w-36 rounded-[50%] border-2 border-[var(--baron-midnight)]/15 bg-[#BCEBD5] md:w-40" />
+            </div>
+
+            {phase === "go" && active ? (
+              <button
+                type="button"
+                className={cn(
+                  "baron-interactive flex min-h-[68px] w-[min(92%,360px)] select-none items-center justify-center rounded-[28px] border-[3px] border-[var(--baron-midnight)] px-4 py-3 text-center shadow-[0_6px_0_0_var(--baron-shadow)] active:translate-y-1 active:shadow-none",
+                  active.action === "tap" && "bg-[var(--baron-blueberry)]",
+                  active.action === "breathe" && "bg-[var(--baron-mint)]",
+                  active.action === "blink" && "bg-[var(--baron-sunshine)]",
+                  active.action === "hold" && "bg-[#FFD6C1]",
+                )}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  onPlayPadDown();
+                }}
+                onPointerUp={onPlayPadUp}
+                onPointerLeave={onPlayPadUp}
+                onPointerCancel={onPlayPadUp}
+              >
+                <span className="baron-display text-lg font-semibold md:text-xl">
+                  {active.action === "tap" && `Tap with me! ${taps}/${TAPS_NEEDED}`}
+                  {active.action === "breathe" && (holdPct < 45 ? "Hold — breathe in" : "Keep holding — out")}
+                  {active.action === "blink" &&
+                    (taps === 0 ? "Tap when you close" : taps === 1 ? "Tap when you open" : "Nice resting!")}
+                  {active.action === "hold" && `Hold! ${Math.round(holdPct)}%`}
+                </span>
+              </button>
+            ) : null}
+
+            {phase === "pick" && !allDone ? (
+              <p className="rounded-full bg-white/90 px-4 py-1.5 text-sm font-black shadow-sm">
+                Pick a stretch — or follow Pixel through all four
+              </p>
+            ) : null}
+            {allDone && phase === "pick" ? (
+              <p className="baron-display rounded-full bg-[var(--baron-sunshine)] px-4 py-2 text-lg font-semibold shadow-sm">
+                Stretch break complete! +{starsEarned} stars
+              </p>
+            ) : null}
+          </div>
+        </div>
+      </div>
+
+      <div className="relative z-10 flex flex-wrap items-center justify-center gap-3 pb-1">
+        {phase === "pick" && !allDone ? (
+          <BaronPrimaryButton
+            className="w-[240px]"
+            onClick={() => {
+              unlockBaronAudio();
+              playBaronSfx("trail");
+              followRef.current = true;
+              setDone([]);
+              doneRef.current = [];
+              setStarsEarned(0);
+              startStretch(stretches[0].id);
+            }}
+          >
+            Follow Pixel
+          </BaronPrimaryButton>
+        ) : null}
+        {allDone && phase === "pick" ? (
+          <BaronPrimaryButton
+            className="w-[220px]"
+            onClick={() => {
+              unlockBaronAudio();
+              playBaronSfx("sparkle");
+              followRef.current = false;
+              setDone([]);
+              doneRef.current = [];
+              setStarsEarned(0);
+            }}
+          >
+            Stretch again
+          </BaronPrimaryButton>
+        ) : null}
+        <BaronPrimaryButton
+          href="/student"
+          className="w-[240px] max-w-full"
+          onClick={() => {
+            unlockBaronAudio();
+            playBaronSfx(allDone ? "celebrate" : "success");
+          }}
+        >
+          Back to play
+        </BaronPrimaryButton>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const BaronOfflineView = () => (
   <div className="flex flex-1 flex-col gap-6">
     <BaronPageHeader
       title="Offline"
       backHref="/student"
-      speakText="You are offline. Check your connection, then tap Try again."
+      speakText="You are offline. Check your connection, then tap Try again. You can still draw while you wait."
     />
     <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-6">
-      <Pixel size="md" />
-      <div className="rounded-[28px] border-2 border-[var(--baron-midnight)] bg-white px-8 py-6 text-center">
-        <p className="baron-display text-[32px] font-semibold">No connection</p>
-        <p className="mt-2 font-extrabold">Try a drawing while we wait.</p>
-      </div>
-      <BaronPrimaryButton href="/student">Try again</BaronPrimaryButton>
-    </div>
-  </div>
-);
-
-export const BaronAddChildView = () => (
-  <div className="flex flex-1 flex-col gap-6">
-    <BaronPageHeader title="Add a child" backHref="/student/who" />
-    <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-6">
-      <div className="w-full max-w-xl space-y-4 rounded-[28px] border-2 border-[var(--baron-midnight)] bg-white p-6">
-        <label className="block">
-          <span className="font-black">Child&apos;s name</span>
-          <input
-            className="mt-2 w-full rounded-[20px] border-2 border-[var(--baron-pebble)] px-4 py-4 font-bold"
-            placeholder="Explorer name"
-            disabled
-          />
-        </label>
-        <p className="text-sm font-bold text-[#788295]">
-          Adding more children will be enabled when accounts go live. Maya, Leo and Sam are ready to play now.
+      <div className="relative w-full max-w-xl overflow-hidden rounded-[36px] border-[3px] border-[var(--baron-midnight)] bg-white p-8 text-center shadow-[0_5px_0_0_var(--baron-shadow)]">
+        <img src="/baron/scenery/cloud-2.svg" alt="" className="mx-auto h-12 opacity-70" />
+        <FunComputer size="md" className="mx-auto mt-4" />
+        <p className="baron-display mt-4 text-[22px] font-semibold">No connection</p>
+        <p className="mt-2 font-extrabold text-[#788295]">
+          Check the Wi‑Fi, then try again. Or doodle with Pixel while you wait.
         </p>
+        <div className="mt-6 flex justify-center">
+          <Pixel size="md" />
+        </div>
       </div>
-      <BaronPrimaryButton href="/student/who">Back to Who&apos;s playing</BaronPrimaryButton>
+      <div className="flex flex-wrap justify-center gap-3">
+        <BaronPrimaryButton
+          href="/student"
+          onClick={() => {
+            unlockBaronAudio();
+            playBaronSfx("click-primary");
+          }}
+        >
+          Try again
+        </BaronPrimaryButton>
+        <BaronPrimaryButton
+          href="/student/lessons/hello-computer/draw-computer"
+          sound="soft"
+          onClick={() => {
+            unlockBaronAudio();
+            playBaronSfx("pop");
+          }}
+        >
+          Draw while you wait
+        </BaronPrimaryButton>
+      </div>
     </div>
   </div>
 );

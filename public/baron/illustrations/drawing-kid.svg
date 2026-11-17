@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="260" viewBox="0 0 200 260" fill="none">
+  <!-- Hood / hair -->
+  <ellipse cx="88" cy="78" rx="52" ry="58" fill="#263451"/>
+  <!-- Face -->
+  <ellipse cx="88" cy="92" rx="38" ry="40" fill="#FFD6C1" stroke="#263451" stroke-width="3"/>
+  <!-- Eyes -->
+  <ellipse cx="74" cy="88" rx="3.5" ry="5" fill="#263451"/>
+  <ellipse cx="102" cy="88" rx="3.5" ry="5" fill="#263451"/>
+  <!-- Smile -->
+  <path d="M76 108c8 12 16 12 24 0" stroke="#263451" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <!-- Body / hoodie -->
+  <path d="M48 140c8-18 28-28 40-28s32 10 40 28l8 70H40l8-70z" fill="#B6C5FF" stroke="#263451" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Hoodie pocket -->
+  <path d="M70 178h36c4 0 6 3 6 6v10H64v-10c0-3 2-6 6-6z" fill="#FFFBF3" stroke="#263451" stroke-width="2.5"/>
+  <!-- Left arm (at side) -->
+  <path d="M52 155c-18 8-22 28-18 42" stroke="#263451" stroke-width="10" stroke-linecap="round"/>
+  <path d="M52 155c-18 8-22 28-18 42" stroke="#FFD6C1" stroke-width="6" stroke-linecap="round"/>
+  <!-- Drawing arm reaching right -->
+  <path d="M128 158 C160 150, 190 130, 210 118" stroke="#263451" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <path d="M128 158 C160 150, 190 130, 210 118" stroke="#FFD6C1" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <!-- Hand -->
+  <ellipse cx="214" cy="116" rx="12" ry="10" fill="#FFD6C1" stroke="#263451" stroke-width="3"/>
+  <!-- Stylus -->
+  <path d="M208 108 L236 88" stroke="#263451" stroke-width="4" stroke-linecap="round"/>
+  <path d="M232 84 l8-6" stroke="#FFDA78" stroke-width="4" stroke-linecap="round"/>
+</svg>

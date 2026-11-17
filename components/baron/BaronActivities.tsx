@@ -23,77 +23,122 @@ const baronLesson = {
 import { useBaronLearning } from "@/components/baron/BaronLearningState";
 import { BaronPrimaryButton } from "@/components/baron/BaronControls";
 import { FunComputer } from "@/components/baron/FunComputer";
+import { Pixel } from "@/components/baron/Pixel";
 import { playBaronSfx, unlockBaronAudio } from "@/lib/portal/baron-audio";
+import { speakBaron, stopBaronSpeech } from "@/lib/portal/baron-speak";
 import { cn } from "@/lib/utils";
+
+type WatchBeat = "idle" | "hello" | "wave" | "done";
 
 export const WatchActivity = () => {
   const router = useRouter();
   const { completeStage, progress } = useBaronLearning();
-  const [playing, setPlaying] = useState(false);
-  const [progressPct, setProgressPct] = useState(0);
-  const [done, setDone] = useState(progress.completedStages.includes("watch"));
+  const volume = progress.settings.volume;
+  const [beat, setBeat] = useState<WatchBeat>(
+    progress.completedStages.includes("watch") ? "done" : "idle",
+  );
+  const [bubble, setBubble] = useState<string | null>(null);
+  const [progressPct, setProgressPct] = useState(progress.completedStages.includes("watch") ? 100 : 0);
 
-  useEffect(() => {
-    if (!playing || done) return;
-    const id = window.setInterval(() => {
-      setProgressPct((p) => {
-        if (p >= 100) {
-          window.clearInterval(id);
-          setPlaying(false);
-          setDone(true);
-          playBaronSfx("success");
-          return 100;
-        }
-        return p + 4;
-      });
-    }, 120);
-    return () => window.clearInterval(id);
-  }, [playing, done]);
+  useEffect(() => () => stopBaronSpeech(), []);
+
+  const playScene = () => {
+    if (beat === "done" || beat === "hello" || beat === "wave") return;
+    unlockBaronAudio();
+    playBaronSfx("click-primary");
+    setBeat("hello");
+    setBubble("Hello, computer!");
+    setProgressPct(25);
+    speakBaron("Hello, computer!", volume, { chime: false, style: "playful" });
+
+    window.setTimeout(() => {
+      setBeat("wave");
+      setBubble("Nice to meet you!");
+      setProgressPct(65);
+      speakBaron("Nice to meet you!", volume, { chime: false, style: "playful" });
+    }, 2200);
+
+    window.setTimeout(() => {
+      setBubble("You can say hello too!");
+      setProgressPct(100);
+      setBeat("done");
+      playBaronSfx("success");
+      speakBaron("You can say hello too!", volume, { chime: false, style: "playful" });
+    }, 4500);
+  };
 
   const finish = () => {
-    completeStage("watch", { stars: 1, sticker: "computer", word: "screen" });
+    completeStage("watch", { stars: 1, sticker: "computer", word: "screen", creation: "Said hello" });
     router.push("/student/lessons/hello-computer/tap-computer");
   };
 
+  const done = beat === "done";
+
   return (
     <div className="flex w-full max-w-3xl flex-col items-center gap-4">
-      <div className="flex w-full flex-col items-center gap-4 rounded-[28px] border-[3px] border-[var(--baron-midnight)] bg-[#1e3a5f] p-4 text-white md:p-6">
-        <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-2xl bg-[#7dcf8a]">
-          <FunComputer size="lg" interactive={false} />
-          {!done ? (
-            <button
-              type="button"
-              onClick={() => {
-                unlockBaronAudio();
-                playBaronSfx("click-primary");
-                setPlaying((v) => !v);
-              }}
-              className="absolute inset-0 flex items-center justify-center bg-black/10"
-              aria-label={playing ? "Pause" : "Play video"}
-            >
-              <span className="baron-interactive rounded-full bg-[var(--baron-sunshine)] px-6 py-3 text-lg font-black text-[var(--baron-midnight)] shadow-[0_5px_0_0_var(--baron-shadow)]">
-                {playing ? "Pause" : "Play"}
-              </span>
-            </button>
+      <div className="flex w-full flex-col items-center gap-4 rounded-[28px] border-[3px] border-[var(--baron-midnight)] bg-white p-4 md:p-6">
+        <p className="text-center text-sm font-extrabold text-[#788295]">{baronLesson.watchPrompt}</p>
+        <div className="relative flex min-h-[240px] w-full flex-col items-center justify-center gap-4 overflow-hidden rounded-[24px] bg-gradient-to-b from-[#c8e7ff] to-[var(--baron-mint)] p-6 md:min-h-[300px]">
+          <img src="/baron/scenery/cloud-1.svg" alt="" className="pointer-events-none absolute left-6 top-4 h-8 opacity-80" />
+          <img src="/baron/scenery/sun.svg" alt="" className="pointer-events-none absolute right-8 top-5 h-12 w-12 opacity-90" />
+
+          {bubble ? (
+            <div className="relative z-10 max-w-[280px] rounded-[22px] border-[3px] border-[var(--baron-midnight)] bg-white px-4 py-3 text-center shadow-[0_4px_0_0_var(--baron-shadow)]">
+              <p className="baron-display text-lg font-semibold md:text-xl">{bubble}</p>
+              <span className="absolute -bottom-2 left-10 size-4 rotate-45 border-b-[3px] border-r-[3px] border-[var(--baron-midnight)] bg-white" />
+            </div>
           ) : (
-            <p className="absolute bottom-4 rounded-full bg-white/90 px-4 py-2 font-black text-[var(--baron-midnight)]">
-              Finished watching!
+            <p className="relative z-10 rounded-full bg-white/80 px-4 py-2 text-sm font-black">
+              Tap Play to watch Pixel say hello
             </p>
           )}
+
+          <div className="relative z-10 flex flex-wrap items-end justify-center gap-6 md:gap-10">
+            <div className={cn("transition-transform duration-500", beat === "wave" && "baron-bounce-soft")}>
+              <Pixel size="lg" interactive={false} />
+            </div>
+            <FunComputer size="lg" interactive={false} />
+          </div>
+
+          {beat === "idle" ? (
+            <button
+              type="button"
+              onClick={playScene}
+              className="baron-interactive absolute inset-0 z-20 flex items-center justify-center bg-black/5"
+              aria-label="Play Pixel saying hello"
+            >
+              <span className="rounded-full bg-[var(--baron-sunshine)] px-6 py-3 text-sm font-black shadow-[0_5px_0_0_var(--baron-shadow)]">
+                Play
+              </span>
+            </button>
+          ) : null}
         </div>
+
         <div className="flex w-full items-center gap-3">
-          <div className="h-3 flex-1 rounded-full bg-white/30">
-            <div className="h-3 rounded-full bg-[var(--baron-sunshine)] transition-all" style={{ width: `${progressPct}%` }} />
+          <div className="h-3 flex-1 rounded-full bg-[var(--baron-pebble)]">
+            <div
+              className="h-3 rounded-full bg-[var(--baron-blueberry)] transition-all duration-500"
+              style={{ width: `${progressPct}%` }}
+            />
           </div>
           <span className="text-sm font-bold">{Math.min(100, Math.round(progressPct))}%</span>
         </div>
-        <p className="text-center text-sm font-bold text-white/90">{baronLesson.watchPrompt}</p>
       </div>
-      <BaronPrimaryButton onClick={finish} disabled={!done && progressPct < 100} className="w-[280px]">
-        {done || progressPct >= 100 ? "Next: Tap a computer" : "Keep watching"}
+
+      <BaronPrimaryButton onClick={finish} disabled={!done} className="w-[280px]">
+        {done ? "Next: Tap a computer" : "Watch Pixel say hello"}
       </BaronPrimaryButton>
       {!done ? (
-        <button type="button" className="font-black underline" onClick={() => { setProgressPct(100); setDone(true); setPlaying(false); }}>
+        <button
+          type="button"
+          className="text-sm font-black underline"
+          onClick={() => {
+            stopBaronSpeech();
+            setBubble("Hello!");
+            setProgressPct(100);
+            setBeat("done");
+          }}
+        >
           Skip for now
         </button>
       ) : null}
@@ -189,9 +234,9 @@ export const DoActivity = () => {
   return (
     <div className="flex w-full max-w-2xl flex-col items-center gap-4">
       <div className="w-full rounded-[28px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-sunshine)] p-6 text-center">
-        <p className="baron-display text-[28px] font-semibold">{baronLesson.doTitle}</p>
+        <p className="baron-display text-xl font-semibold">{baronLesson.doTitle}</p>
         <p className="mt-2 font-extrabold">{baronLesson.doPrompt}</p>
-        <p className="mt-4 text-lg font-black">
+        <p className="mt-4 text-sm font-black">
           Press: <span className="rounded-xl bg-white px-3 py-1">{sequence[Math.min(step, sequence.length - 1)]}</span>
         </p>
         <p className="mt-2 font-black">
@@ -244,16 +289,16 @@ export const StarActivity = () => {
         className="rounded-[28px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-sunshine)] p-8 text-center shadow-[0_5px_0_0_var(--baron-shadow)]"
       >
         <img src="/baron/icons/star.svg" alt="" className={cn("mx-auto size-24", !claimed && "animate-bounce")} />
-        <p className="baron-display mt-4 text-[32px] font-semibold">
+        <p className="baron-display mt-4 text-[22px] font-semibold">
           {claimed ? baronLesson.starMessage : "Tap the star!"}
         </p>
       </button>
       <BaronPrimaryButton
-        onClick={() => router.push(stagePath("treasure-trail"))}
+        onClick={() => router.push(stagePath("quiz"))}
         disabled={!claimed}
         className="w-[280px]"
       >
-        Next: Treasure trail
+        Next: Quiz
       </BaronPrimaryButton>
     </div>
   );
@@ -278,7 +323,7 @@ export const ReviewActivity = () => {
 
   return (
     <div className="flex w-full max-w-2xl flex-col items-center gap-4">
-      <p className="baron-display text-center text-[28px] font-semibold">Find the {prompt.label}</p>
+      <p className="baron-display text-center text-xl font-semibold">Find the {prompt.label}</p>
       <div className="grid w-full grid-cols-3 gap-3">
         {pairs.map((pair) => (
           <button
@@ -338,7 +383,7 @@ export const QuizActivity = () => {
   if (finished || progress.quizScore) {
     return (
       <div className="flex flex-col items-center gap-4">
-        <p className="baron-display text-[32px] font-semibold">Quiz ready to score</p>
+        <p className="baron-display text-[22px] font-semibold">Quiz ready to score</p>
         <BaronPrimaryButton onClick={finish} className="w-[280px]">
           See results
         </BaronPrimaryButton>
@@ -360,7 +405,7 @@ export const QuizActivity = () => {
               type="button"
               onClick={() => choose(optionIndex)}
               className={cn(
-                "rounded-[20px] border-2 border-[var(--baron-pebble)] bg-[var(--baron-paper)] px-4 py-4 text-left text-lg font-black",
+                "rounded-[20px] border-2 border-[var(--baron-pebble)] bg-[var(--baron-paper)] px-4 py-4 text-left text-sm font-black",
                 feedback && optionIndex === question.answer && "border-[var(--baron-midnight)] bg-[var(--baron-mint)]",
                 feedback === "wrong" &&
                   answers[question.id] === optionIndex &&

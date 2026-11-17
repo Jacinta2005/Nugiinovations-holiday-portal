@@ -59,7 +59,7 @@ export type BaronLesson = {
     prompt: string;
   }[];
   quiz: { id: string; prompt: string; options: string[]; answer: number }[];
-  pictureWords: { id: string; label: string; hint: string }[];
+  pictureWords: { id: string; label: string; hint: string; icon: string }[];
 };
 
 export const baronScreens: {
@@ -78,7 +78,7 @@ export const baronScreens: {
   { id: "tap-computer", title: "Tap a computer", href: "/student/lessons/hello-computer/tap-computer", group: "lesson" },
   { id: "draw-computer", title: "Draw a computer", href: "/student/lessons/hello-computer/draw-computer", group: "lesson" },
   { id: "star-time", title: "Star time", href: "/student/lessons/hello-computer/star-time", group: "lesson" },
-  { id: "treasure-trail", title: "Treasure trail", href: "/student/lessons/hello-computer/treasure-trail", group: "lesson" },
+  { id: "treasure-trail", title: "Treasure trail", href: "/student/treasure-trail", group: "journey" },
   { id: "quiz", title: "Quiz", href: "/student/lessons/hello-computer/quiz", group: "lesson" },
   { id: "you-did-it", title: "You did it!", href: "/student/lessons/hello-computer/you-did-it", group: "lesson" },
   { id: "mouse-meadow", title: "Mouse meadow", href: "/student/activities/mouse-meadow", group: "lesson" },
@@ -134,12 +134,6 @@ export const helloComputerLesson: BaronLesson = {
       prompt: "Collect your star for this lesson!",
     },
     {
-      id: "treasure-trail",
-      title: "Treasure trail",
-      route: "/student/lessons/hello-computer/treasure-trail",
-      prompt: "Follow the trail and pick the matching pictures.",
-    },
-    {
       id: "quiz",
       title: "Quiz",
       route: "/student/lessons/hello-computer/quiz",
@@ -167,12 +161,12 @@ export const helloComputerLesson: BaronLesson = {
     },
   ],
   pictureWords: [
-    { id: "computer", label: "Computer", hint: "A machine that helps us learn" },
-    { id: "screen", label: "Screen", hint: "Where pictures appear" },
-    { id: "mouse", label: "Mouse", hint: "Helps you point and click" },
-    { id: "tap", label: "Tap", hint: "Touch gently with your finger" },
-    { id: "draw", label: "Draw", hint: "Make a picture" },
-    { id: "star", label: "Star", hint: "A bright reward" },
+    { id: "computer", label: "Computer", hint: "A machine that helps us learn", icon: "/baron/devices/computer.svg" },
+    { id: "keyboard", label: "Keyboard", hint: "Keys that make letters", icon: "/baron/icons/keyboard.svg" },
+    { id: "mouse", label: "Mouse", hint: "Helps you point and click", icon: "/baron/devices/mouse.svg" },
+    { id: "screen", label: "Screen", hint: "Where pictures appear", icon: "/baron/devices/computer.svg" },
+    { id: "draw", label: "Draw", hint: "Make a picture", icon: "/baron/icons/pencil.svg" },
+    { id: "read", label: "Read", hint: "Look at words and pictures", icon: "/baron/icons/book.svg" },
   ],
 };
 

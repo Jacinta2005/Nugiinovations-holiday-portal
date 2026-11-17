@@ -109,8 +109,18 @@ export const baronMilestones = [
 ];
 
 export const baronPrintables = [
-  { id: "colour-computer", title: "Colour the computer", href: "#" },
-  { id: "trace-mouse", title: "Trace the mouse path", href: "#" },
+  {
+    id: "colour-computer",
+    title: "Colour the computer",
+    blurb: "Print and colour Pixel’s computer",
+    href: "/student/parent/print/colour-computer",
+  },
+  {
+    id: "trace-mouse",
+    title: "Trace the mouse path",
+    blurb: "Trace the path from mouse to screen",
+    href: "/student/parent/print/trace-mouse",
+  },
 ];
 
 export const baronSkills = [

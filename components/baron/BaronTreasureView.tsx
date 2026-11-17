@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { BaronChild } from "@/lib/portal/baron-content";
 import { baronStickers } from "@/lib/portal/baron-content";
@@ -17,12 +17,16 @@ const closetHats = [
 
 export const BaronTreasureView = ({ child }: { child: BaronChild }) => {
   const router = useRouter();
-  const { progress, equipHat } = useBaronLearning();
+  const { progress, equipHat, advanceAdventure } = useBaronLearning();
   const [tab, setTab] = useState<"stickers" | "closet">("stickers");
+
+  useEffect(() => {
+    advanceAdventure(14);
+  }, [advanceAdventure]);
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <BaronPageHeader title="My treasures" backHref="/student" speakText="My treasures. Open the chest and sticker book!" />
+      <BaronPageHeader title="My treasures" backHref="/student/adventure" speakText="My treasures. Open the chest and sticker book!" />
       <div className="relative z-10 flex justify-center gap-3">
         <button
           type="button"

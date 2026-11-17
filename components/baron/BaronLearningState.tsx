@@ -40,6 +40,8 @@ export type BaronSettings = {
 export type BaronChildProgress = {
   stars: number;
   completedStages: BaronLessonStage[];
+  /** Highest island finished on Our island adventure (0 = none yet). */
+  adventureIsland: number;
   unlockedStickers: string[];
   unlockedHats: string[];
   equippedHat: string | null;
@@ -53,9 +55,24 @@ export type BaronChildProgress = {
   keyboardCoveStep: number;
 };
 
+/** Lesson / activity stage → adventure island number (1–15). */
+const stageAdventureIsland: Partial<Record<string, number>> = {
+  watch: 1,
+  "tap-computer": 2,
+  play: 2,
+  "draw-computer": 3,
+  do: 3,
+  "star-time": 4,
+  star: 4,
+  "treasure-trail": 5,
+  review: 5,
+  quiz: 6,
+};
+
 const defaultProgress = (): BaronChildProgress => ({
   stars: 0,
   completedStages: [],
+  adventureIsland: 0,
   unlockedStickers: ["star"],
   unlockedHats: [],
   equippedHat: null,
@@ -76,6 +93,20 @@ const defaultProgress = (): BaronChildProgress => ({
   keyboardCoveStep: 1,
 });
 
+/** Rebuild adventure progress from older saves that only had completedStages. */
+const deriveAdventureIsland = (parsed: Partial<BaronChildProgress>): number => {
+  let n = typeof parsed.adventureIsland === "number" ? parsed.adventureIsland : 0;
+  const done = parsed.completedStages || [];
+  if (isStageDone(done, "watch")) n = Math.max(n, 1);
+  if (isStageDone(done, "tap-computer")) n = Math.max(n, 2);
+  if (isStageDone(done, "draw-computer")) n = Math.max(n, 3);
+  if (isStageDone(done, "star-time")) n = Math.max(n, 4);
+  if (isStageDone(done, "treasure-trail")) n = Math.max(n, 5);
+  if (isStageDone(done, "quiz") || parsed.quizScore || parsed.lessonComplete) n = Math.max(n, 6);
+  if (parsed.lessonComplete) n = Math.max(n, 8);
+  return Math.min(15, n);
+};
+
 type BaronLearningContextValue = {
   childId: string;
   progress: BaronChildProgress;
@@ -86,6 +117,10 @@ type BaronLearningContextValue = {
     stage: BaronLessonStage,
     opts?: { stars?: number; sticker?: string; word?: string; creation?: string; hat?: string },
   ) => void;
+  /** Mark the next adventure island complete (no skipping). */
+  advanceAdventure: (island: number) => void;
+  /** Mark islands complete up through `island` when already on the prior step (or post-quiz 6→8). */
+  advanceAdventureThrough: (island: number) => void;
   submitQuiz: (correct: number, total: number) => void;
   updateSettings: (patch: Partial<BaronSettings>) => void;
   addTeamPetal: () => void;
@@ -137,6 +172,7 @@ export const BaronLearningProvider = ({
           unlockedStickers: parsed.unlockedStickers || ["star"],
           unlockedHats: parsed.unlockedHats || [],
           completedStages: parsed.completedStages || [],
+          adventureIsland: deriveAdventureIsland(parsed),
           creations: parsed.creations || [],
           knownWords: parsed.knownWords || [],
         });
@@ -192,10 +228,15 @@ export const BaronLearningProvider = ({
 
   const canEnter = (stage: BaronLessonStage) => {
     if (isStageDone(progress.completedStages, stage)) return true;
+    if (progress.lessonComplete) return true;
     const primaryStages = helloComputerLesson.stages.map((s) => s.id) as BaronLessonStage[];
     const canonical =
       (stageEquivalents[stage] || [stage]).find((id) => primaryStages.includes(id as BaronLessonStageId)) ||
       stage;
+    // Quiz sits after star time (treasure trail is a separate review game)
+    if (stage === "quiz" || canonical === "quiz") {
+      return isStageDone(progress.completedStages, "star-time");
+    }
     const idx = primaryStages.indexOf(canonical as BaronLessonStage);
     if (idx < 0) return true;
     if (idx === 0) return true;
@@ -203,13 +244,44 @@ export const BaronLearningProvider = ({
     return isStageDone(progress.completedStages, prev);
   };
 
+  /** Completes an island only when it is the next one (no skipping ahead). */
+  const advanceAdventure: BaronLearningContextValue["advanceAdventure"] = (island) => {
+    const target = Math.min(15, Math.max(1, Math.floor(island)));
+    setProgress((current) => {
+      if (target <= current.adventureIsland) return current;
+      if (target !== current.adventureIsland + 1) return current;
+      return { ...current, adventureIsland: target };
+    });
+  };
+
+  const advanceAdventureThrough: BaronLearningContextValue["advanceAdventureThrough"] = (island) => {
+    const target = Math.min(15, Math.max(1, Math.floor(island)));
+    setProgress((current) => {
+      if (target <= current.adventureIsland) return current;
+      if (target === current.adventureIsland + 1) {
+        return { ...current, adventureIsland: target };
+      }
+      // After quiz (island 6), allow catching up through certificate (8)
+      if (current.adventureIsland >= 6 && current.lessonComplete && target <= 8) {
+        return { ...current, adventureIsland: target };
+      }
+      return current;
+    });
+  };
+
   const completeStage: BaronLearningContextValue["completeStage"] = (stage, opts) => {
     setProgress((current) => {
       const group = stageEquivalents[stage] || [stage];
+      const islandFromStage = Math.max(
+        ...group.map((id) => stageAdventureIsland[id] || 0),
+        stageAdventureIsland[stage] || 0,
+      );
+      const adventureIsland = Math.max(current.adventureIsland, islandFromStage);
       const alreadyDone = group.every((id) => current.completedStages.includes(id));
       if (alreadyDone) {
         return {
           ...current,
+          adventureIsland,
           stars: current.stars + (opts?.stars || 0),
         };
       }
@@ -232,6 +304,7 @@ export const BaronLearningProvider = ({
       return {
         ...current,
         completedStages,
+        adventureIsland,
         stars: current.stars + (opts?.stars ?? 0),
         unlockedStickers,
         unlockedHats,
@@ -253,6 +326,7 @@ export const BaronLearningProvider = ({
         completedStages: current.completedStages.includes("quiz")
           ? current.completedStages
           : [...current.completedStages, "quiz"],
+        adventureIsland: Math.max(current.adventureIsland, 6),
         quizScore: { correct, total },
         lessonComplete: true,
         stars: current.stars + (correct === total ? 3 : correct > 0 ? 1 : 0),
@@ -277,6 +351,8 @@ export const BaronLearningProvider = ({
       ...current,
       teamPetals: Math.min(5, current.teamPetals + 1),
       stars: current.stars + 1,
+      adventureIsland:
+        current.adventureIsland === 14 ? 15 : current.adventureIsland,
     }));
   };
 
@@ -291,7 +367,12 @@ export const BaronLearningProvider = ({
     setProgress((current) =>
       current.knownWords.includes(wordId)
         ? current
-        : { ...current, knownWords: [...current.knownWords, wordId] },
+        : {
+            ...current,
+            knownWords: [...current.knownWords, wordId],
+            adventureIsland:
+              current.adventureIsland === 11 ? 12 : current.adventureIsland,
+          },
     );
   };
 
@@ -318,6 +399,8 @@ export const BaronLearningProvider = ({
     currentStage,
     canEnter,
     completeStage,
+    advanceAdventure,
+    advanceAdventureThrough,
     submitQuiz,
     updateSettings,
     addTeamPetal,

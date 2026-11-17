@@ -16,22 +16,8 @@ const sizes = {
 };
 
 /** Playful animated computer face used across Baron screens. */
-export const FunComputer = ({ className, size = "md", interactive = true }: FunComputerProps) => (
-  <button
-    type="button"
-    disabled={!interactive}
-    aria-label="Friendly computer"
-    className={cn(
-      "baron-computer relative inline-flex items-center justify-center border-0 bg-transparent p-0",
-      !interactive && "pointer-events-none",
-      className,
-    )}
-    onClick={() => {
-      if (!interactive) return;
-      unlockBaronAudio();
-      playBaronSfx("pop");
-    }}
-  >
+export const FunComputer = ({ className, size = "md", interactive = true }: FunComputerProps) => {
+  const body = (
     <span className={cn("relative block", sizes[size])}>
       <svg viewBox="0 0 96 96" className="h-full w-full drop-shadow-sm" aria-hidden>
         <rect x="9.18" y="9.18" width="77.64" height="56.52" rx="18.5" fill="#B6C5FF" strokeWidth="3" stroke="#263451" />
@@ -62,5 +48,34 @@ export const FunComputer = ({ className, size = "md", interactive = true }: FunC
       <span className="baron-computer-sparkle pointer-events-none absolute -right-1 -top-1 text-[var(--baron-sunshine)]">✦</span>
       <span className="baron-computer-sparkle baron-computer-sparkle-delay pointer-events-none absolute -left-1 top-2 text-[var(--baron-blueberry)]">✦</span>
     </span>
-  </button>
-);
+  );
+
+  const classes = cn(
+    "baron-computer relative inline-flex items-center justify-center border-0 bg-transparent p-0",
+    !interactive && "pointer-events-none",
+    className,
+  );
+
+  // Use a non-button when decorative so it can sit inside choice buttons safely
+  if (!interactive) {
+    return (
+      <span className={classes} aria-hidden>
+        {body}
+      </span>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      aria-label="Friendly computer"
+      className={classes}
+      onClick={() => {
+        unlockBaronAudio();
+        playBaronSfx("pop");
+      }}
+    >
+      {body}
+    </button>
+  );
+};

@@ -73,6 +73,7 @@
   background: var(--baron-blueberry);
   color: var(--baron-midnight);
   font-family: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
 }
 
 [data-class="baron"] h1,
@@ -85,17 +86,17 @@
 
 .baron-btn-primary {
   display: inline-flex;
-  height: 64px;
+  height: 52px;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  border-radius: 20px;
+  gap: 10px;
+  border-radius: 18px;
   border: 2px solid transparent;
   background: var(--baron-blueberry);
   color: var(--baron-midnight);
-  padding: 0 22px;
+  padding: 0 18px;
   font-family: var(--font-nunito), sans-serif;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 900;
   box-shadow: 0 5px 0 0 var(--baron-shadow);
   transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
@@ -115,17 +116,17 @@
 
 .baron-btn-secondary {
   display: inline-flex;
-  height: 64px;
+  height: 52px;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  border-radius: 20px;
+  gap: 10px;
+  border-radius: 18px;
   border: 2px solid var(--baron-pebble);
   background: var(--baron-cloud);
   color: var(--baron-midnight);
-  padding: 0 22px;
+  padding: 0 18px;
   font-family: var(--font-nunito), sans-serif;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 900;
   box-shadow: 0 5px 0 0 var(--baron-shadow);
   transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
@@ -144,14 +145,14 @@
 
 .baron-speaker {
   display: inline-flex;
-  width: 64px;
-  height: 64px;
+  width: 48px;
+  height: 48px;
   align-items: center;
   justify-content: center;
-  border-radius: 20px;
+  border-radius: 16px;
   border: 2px solid var(--baron-pebble);
   background: var(--baron-cloud);
-  box-shadow: 0 6px 0 0 rgba(38, 52, 81, 0.04);
+  box-shadow: 0 5px 0 0 rgba(38, 52, 81, 0.04);
   transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 }
 
@@ -349,6 +350,120 @@
   animation-delay: 0.2s;
 }
 
+.baron-pixel-pose-reach .baron-pixel-arm,
+.baron-pixel-pose-reach .baron-pixel-wave {
+  animation: baron-reach-up 0.85s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.baron-pixel-pose-reach {
+  animation: baron-bob 0.85s ease-in-out infinite;
+}
+
+.baron-pixel-pose-wiggle .baron-pixel-arm,
+.baron-pixel-pose-wiggle .baron-pixel-wave {
+  animation: baron-wiggle 0.28s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+.baron-pixel-pose-wiggle .baron-pixel-antenna {
+  animation: baron-wiggle 0.4s ease-in-out infinite;
+}
+
+/* Rest your eyes — real close / open cycle */
+.baron-pixel-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.baron-pixel-pose-rest {
+  animation: baron-bob 2.6s ease-in-out infinite;
+  filter: brightness(0.97);
+}
+
+.baron-pixel-pose-rest .baron-pixel-eye {
+  animation: baron-eyes-rest 4.2s ease-in-out forwards;
+}
+
+.baron-pixel-pose-rest .baron-pixel-lid {
+  animation: baron-lids-rest 4.2s ease-in-out forwards;
+}
+
+.baron-pixel-lid {
+  transition: opacity 0.15s ease;
+}
+
+.baron-pixel-pose-breathe {
+  animation: baron-breathe 2s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.baron-pixel-pose-breathe .baron-pixel-torso,
+.baron-pixel-pose-breathe .baron-pixel-head {
+  transform-origin: center bottom;
+}
+
+@keyframes baron-reach-up {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-18px) rotate(-14deg);
+  }
+}
+
+@keyframes baron-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes baron-eyes-rest {
+  0% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  18% {
+    transform: scaleY(0.08);
+    opacity: 0.35;
+  }
+  55% {
+    transform: scaleY(0.08);
+    opacity: 0.35;
+  }
+  72% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes baron-lids-rest {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 .baron-pixel-shadow {
   animation: baron-shadow-pulse 2.8s ease-in-out infinite;
 }
@@ -416,6 +531,16 @@
   .baron-pixel-leg,
   .baron-pixel-leg-delay,
   .baron-pixel-shadow,
+  .baron-pixel-pose-reach,
+  .baron-pixel-pose-reach .baron-pixel-arm,
+  .baron-pixel-pose-reach .baron-pixel-wave,
+  .baron-pixel-pose-wiggle .baron-pixel-arm,
+  .baron-pixel-pose-wiggle .baron-pixel-wave,
+  .baron-pixel-pose-wiggle .baron-pixel-antenna,
+  .baron-pixel-pose-rest,
+  .baron-pixel-pose-rest .baron-pixel-eye,
+  .baron-pixel-pose-rest .baron-pixel-lid,
+  .baron-pixel-pose-breathe,
   .baron-twinkle,
   .baron-bounce-soft,
   .baron-confetti-piece,

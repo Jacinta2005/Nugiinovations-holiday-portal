@@ -204,6 +204,8 @@ export const unlockBaronAudio = () => {
   if (ctx && ctx.state === "suspended") {
     void ctx.resume();
   }
+  // Warm TTS voices early so the first read-aloud isn't a robotic default
+  void import("@/lib/portal/baron-speak").then(({ warmBaronVoices }) => warmBaronVoices());
   const flag = "__baronAudioUnlocked" as const;
   if ((window as unknown as Record<string, boolean>)[flag]) return;
   (window as unknown as Record<string, boolean>)[flag] = true;
@@ -256,21 +258,15 @@ export const playBaronSfx = (sfx: BaronSfx, opts?: { force?: boolean }) => {
   }
 };
 
-/** Spoken “Yaaay!” so the cheer is clearly the word, not a noisy spray. */
+/** Spoken “Yaaay!” via the shared playful voice helper. */
 const speakYaaay = (volume: number) => {
+  // Dynamic import-free call path: use speech here with cheer settings so audio stays sync
   if (!("speechSynthesis" in window)) return;
   try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance("Yaaay!");
-    u.rate = 1.05;
-    u.pitch = 1.45;
-    u.volume = Math.min(1, Math.max(0.7, volume));
-    const voices = window.speechSynthesis.getVoices();
-    const preferred =
-      voices.find((v) => /google uk english female|samantha|zira|female|child|kid/i.test(v.name)) ||
-      voices.find((v) => /en(-|_)?(us|gb|au)/i.test(v.lang));
-    if (preferred) u.voice = preferred;
-    window.speechSynthesis.speak(u);
+    // Prefer the Baron speak helper when available (same playful voice ranking)
+    void import("@/lib/portal/baron-speak").then(({ speakBaron }) => {
+      speakBaron("Yaaay!", Math.round(volume * 100), { chime: false, style: "cheer" });
+    });
   } catch {
     /* ignore */
   }
@@ -379,6 +375,19 @@ export const stopBaronMusic = () => {
   const music = getMusic();
   if (music) music.pause();
   notifyMusic();
+};
+
+/** Stop lingering crowd-cheer so it never bleeds into the next activity. */
+export const stopBaronCheer = () => {
+  if (typeof window === "undefined") return;
+  if (cheerEl) {
+    try {
+      cheerEl.pause();
+      cheerEl.currentTime = 0;
+    } catch {
+      /* ignore */
+    }
+  }
 };
 
 export const toggleBaronMusic = () => {

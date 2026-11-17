@@ -3,7 +3,6 @@ import {
   DrawComputerView,
   StarTimeView,
   TapComputerView,
-  TreasureTrailView,
   YouDidItView,
 } from "@/components/baron/BaronScreens";
 import { BaronLessonStageView, BaronQuizResultsView } from "@/components/baron/BaronScreens";
@@ -55,14 +54,15 @@ const LessonStagePage = async ({ params }: { params: Promise<{ stage: string }> 
   if (kind === "tap") return <TapComputerView />;
   if (kind === "draw") return <DrawComputerView />;
   if (kind === "star") return <StarTimeView />;
-  if (kind === "treasure") return <TreasureTrailView />;
+  if (kind === "treasure") redirect("/student/treasure-trail");
   if (kind === "quiz") {
+    const quizStage = helloComputerLesson.stages.find((s) => s.id === "quiz");
     return (
       <div className="flex flex-1 flex-col gap-6">
         <BaronPageHeader
           title="Quiz"
-          backHref="/student/lessons/hello-computer/treasure-trail"
-          speakText={`${helloComputerLesson.stages[5].prompt} Listen to each question and pick the best answer.`}
+          backHref="/student/lessons/hello-computer/star-time"
+          speakText={`${quizStage?.prompt ?? "Show what you know."} Listen to each question and pick the best answer.`}
         />
         <div className="relative z-10 flex flex-1 flex-col items-center justify-center">
           <QuizActivity />

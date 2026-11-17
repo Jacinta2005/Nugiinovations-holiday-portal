@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 export const MouseMeadowScreen = () => {
   const router = useRouter();
-  const { progress, completeStage, setMouseMeadowStep } = useBaronLearning();
+  const { progress, completeStage, setMouseMeadowStep, advanceAdventure } = useBaronLearning();
   const step = progress.mouseMeadowStep;
   const [clicked, setClicked] = useState(false);
 
@@ -31,7 +31,8 @@ export const MouseMeadowScreen = () => {
       return;
     }
     completeStage("tap-computer", { stars: 1, sticker: "mouse", word: "click", creation: "Mouse path drawing" });
-    router.push(stagePath("draw-computer"));
+    advanceAdventure(9);
+    router.push("/student/adventure");
   };
 
   return (
@@ -54,7 +55,7 @@ export const MouseMeadowScreen = () => {
           <div key={i} className={cn("h-2 flex-1 rounded-full", i < step ? "bg-[var(--baron-midnight)]" : "bg-[var(--baron-pebble)]")} />
         ))}
       </div>
-      <h2 className="baron-display mb-4 text-center text-[36px] font-semibold md:text-[40px]">Click the star.</h2>
+      <h2 className="baron-display mb-4 text-center text-[24px] font-semibold md:text-[26px]">Click the star.</h2>
       <div className="flex min-h-[280px] w-full max-w-3xl flex-col items-center justify-center gap-6 rounded-[28px] bg-[var(--baron-blueberry)]/40 p-6 md:flex-row">
         <div className="flex flex-col items-center gap-2">
           <Pixel size="sm" />
@@ -83,7 +84,7 @@ export const MouseMeadowScreen = () => {
 
 export const KeyboardCoveScreen = () => {
   const router = useRouter();
-  const { progress, completeStage, setKeyboardCoveStep } = useBaronLearning();
+  const { progress, completeStage, setKeyboardCoveStep, advanceAdventure } = useBaronLearning();
   const step = progress.keyboardCoveStep;
   const [pressedSpace, setPressedSpace] = useState(false);
 
@@ -105,7 +106,8 @@ export const KeyboardCoveScreen = () => {
   const onNext = () => {
     if (!pressedSpace) return;
     completeStage("draw-computer", { stars: 1, word: "type", creation: "Keyboard rainbow", hat: "party" });
-    router.push(stagePath("star-time"));
+    advanceAdventure(10);
+    router.push("/student/adventure");
   };
 
   const rows = [
@@ -135,11 +137,11 @@ export const KeyboardCoveScreen = () => {
           <div key={i} className={cn("h-2 flex-1 rounded-full", i < 3 ? "bg-[var(--baron-midnight)]" : "bg-[var(--baron-pebble)]")} />
         ))}
       </div>
-      <h2 className="baron-display text-center text-[36px] font-semibold">Find the space bar.</h2>
+      <h2 className="baron-display text-center text-[24px] font-semibold">Find the space bar.</h2>
       <p className="mb-4 text-center font-extrabold">It makes a gap between words.</p>
       <div className="flex w-full max-w-4xl flex-col gap-4 lg:flex-row">
         <div className="flex-1 rounded-[28px] border-2 border-[var(--baron-midnight)] bg-white p-4">
-          <p className="mb-4 rounded-[16px] bg-[var(--baron-paper)] px-4 py-3 text-center text-xl font-black">
+          <p className="mb-4 rounded-[16px] bg-[var(--baron-paper)] px-4 py-3 text-center text-base font-black">
             Hi {pressedSpace ? " " : "·"} Pixel!
           </p>
           <div className="space-y-2">
@@ -189,7 +191,7 @@ export const KeyboardCoveScreen = () => {
 
 export const SafetyGardenScreen = () => {
   const router = useRouter();
-  const { progress, completeStage } = useBaronLearning();
+  const { progress, completeStage, advanceAdventure } = useBaronLearning();
   const [choice, setChoice] = useState<"safe" | "share" | null>(null);
   const wrong = choice === "share";
   const correct = choice === "safe";
@@ -197,7 +199,8 @@ export const SafetyGardenScreen = () => {
   const onNext = () => {
     if (!correct) return;
     completeStage("treasure-trail", { stars: 1, word: "mouse", creation: "Safety garden poster", hat: "leaf" });
-    router.push(stagePath("quiz"));
+    advanceAdventure(11);
+    router.push("/student/adventure");
   };
 
   return (
@@ -206,7 +209,7 @@ export const SafetyGardenScreen = () => {
         <BaronSecondaryButton href={stagePath("star-time")} className="w-[144px]">
           Back
         </BaronSecondaryButton>
-        <h1 className="baron-display flex-1 text-3xl font-semibold md:text-[40px]">Safety garden</h1>
+        <h1 className="baron-display flex-1 text-xl font-semibold md:text-[26px]">Safety garden</h1>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 rounded-[20px] bg-[var(--baron-sunshine)] px-3 py-2 font-black">
             <img src="/baron/icons/star.svg" alt="" className="size-6" />
@@ -216,13 +219,13 @@ export const SafetyGardenScreen = () => {
         </div>
       </div>
       <div className="relative z-10 mx-auto flex w-full max-w-xl flex-col items-center gap-5 rounded-[28px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-paper)] p-6">
-        <p className="baron-display text-center text-[32px] font-semibold">Who can see your screen?</p>
+        <p className="baron-display text-center text-[22px] font-semibold">Who can see your screen?</p>
         <div className="grid w-full gap-3">
           <button
             type="button"
             onClick={() => setChoice("safe")}
             className={cn(
-              "rounded-[20px] border-2 px-4 py-4 text-left text-lg font-black",
+              "rounded-[20px] border-2 px-4 py-4 text-left text-sm font-black",
               correct ? "border-[var(--baron-midnight)] bg-[var(--baron-mint)]" : "border-[var(--baron-pebble)] bg-white",
             )}
           >
@@ -232,7 +235,7 @@ export const SafetyGardenScreen = () => {
             type="button"
             onClick={() => setChoice("share")}
             className={cn(
-              "rounded-[20px] border-2 px-4 py-4 text-left text-lg font-black",
+              "rounded-[20px] border-2 px-4 py-4 text-left text-sm font-black",
               wrong ? "border-[var(--baron-midnight)] bg-[var(--baron-peach)]" : "border-[var(--baron-pebble)] bg-white",
             )}
           >

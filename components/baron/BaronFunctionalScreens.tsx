@@ -1,10 +1,10 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import {
   baronLesson,
   baronPrintables,
-  baronWords,
   stagePath,
   type BaronChild,
   type BaronLessonStage,
@@ -35,85 +35,6 @@ const stageLabels: Record<BaronLessonStage, string> = {
   "draw-computer": "Draw a computer",
   "star-time": "Star time",
   "treasure-trail": "Treasure trail",
-};
-
-export const BaronUnitMapView = ({ child }: { child: BaronChild }) => {
-  const { progress, currentStage } = useBaronLearning();
-  return (
-    <Screen title="Unit map" backHref="/student">
-      <p className="baron-display text-center text-2xl font-semibold md:text-[32px]">
-        {child.name}&apos;s adventure path
-      </p>
-      <div className="mx-auto grid w-full max-w-3xl gap-4 md:grid-cols-2">
-        <Link
-          href="/student/lessons/hello-computer"
-          className="rounded-[28px] border-2 border-[var(--baron-midnight)] bg-white p-6 text-center text-xl font-black shadow-[0_5px_0_0_var(--baron-shadow)]"
-        >
-          Meet the Computer
-          <span className="mt-2 block text-sm font-extrabold text-[#788295]">
-            {progress.lessonComplete ? "Complete" : `Now: ${stageLabels[currentStage]}`}
-          </span>
-        </Link>
-        {[
-          {
-            label: "Mouse meadow",
-            href: stagePath("play"),
-            ready: progress.completedStages.includes("watch") || progress.completedStages.includes("play"),
-          },
-          {
-            label: "Keyboard cove",
-            href: stagePath("do"),
-            ready: progress.completedStages.includes("play") || progress.completedStages.includes("do"),
-          },
-          {
-            label: "Safety garden",
-            href: stagePath("review"),
-            ready: progress.completedStages.includes("star") || progress.completedStages.includes("review"),
-          },
-        ].map((item) =>
-          item.ready ? (
-            <Link
-              key={item.label}
-              href={item.href}
-              className="rounded-[28px] border-2 border-[var(--baron-midnight)] bg-white p-6 text-center text-xl font-black shadow-[0_5px_0_0_var(--baron-shadow)]"
-            >
-              {item.label}
-              <span className="mt-2 block text-sm font-extrabold text-[#788295]">Open</span>
-            </Link>
-          ) : (
-            <div
-              key={item.label}
-              className="rounded-[28px] border-2 border-[var(--baron-midnight)] bg-white p-6 text-center text-xl font-black opacity-50"
-            >
-              {item.label}
-              <span className="mt-2 block text-sm font-extrabold text-[#788295]">Locked</span>
-            </div>
-          ),
-        )}
-      </div>
-      <BaronPrimaryButton href={stagePath(currentStage)}>Continue lesson</BaronPrimaryButton>
-    </Screen>
-  );
-};
-
-export const BaronLessonHubView = () => {
-  const { stageState, currentStage, progress } = useBaronLearning();
-  return (
-    <Screen title={baronLesson.unitTitle} backHref="/student/map">
-      <Pixel size="md" />
-      <p className="baron-display max-w-xl text-center text-[28px] font-semibold md:text-[32px]">
-        {baronLesson.title}
-      </p>
-      <div className="flex flex-wrap justify-center gap-4">
-        {(["watch", "play", "do", "star"] as BaronLessonStage[]).map((stage) => (
-          <ProgressStep key={stage} label={stageLabels[stage]} state={stageState(stage)} />
-        ))}
-      </div>
-      <BaronPrimaryButton href={progress.lessonComplete ? "/student/certificate" : stagePath(currentStage)}>
-        {progress.lessonComplete ? "View certificate" : `Continue ${stageLabels[currentStage]}`}
-      </BaronPrimaryButton>
-    </Screen>
-  );
 };
 
 export const BaronLessonStageView = ({ stage }: { stage: BaronLessonStage; child: BaronChild }) => {
@@ -152,10 +73,10 @@ export const BaronQuizResultsView = ({ child }: { child: BaronChild }) => {
   return (
     <Screen title="Quiz results" backHref={stagePath("quiz")}>
       <div className="rounded-[28px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-mint)] p-8 text-center">
-        <p className="baron-display text-[40px] font-semibold">
+        <p className="baron-display text-[26px] font-semibold">
           {score && score.correct === score.total ? "You did it!" : "Great trying!"}
         </p>
-        <p className="mt-3 text-xl font-extrabold">
+        <p className="mt-3 text-base font-extrabold">
           {child.name} got {score?.correct ?? 0} of {score?.total ?? 3}
         </p>
         <p className="mt-2 font-black">{progress.stars} stars saved</p>
@@ -180,79 +101,66 @@ export const BaronQuizResultsView = ({ child }: { child: BaronChild }) => {
 
 export const BaronChestView = ({ child }: { child: BaronChild }) => <BaronTreasureView child={child} />;
 
-export const BaronWordWallView = () => {
-  const { progress } = useBaronLearning();
-  return (
-    <Screen title="Word wall" backHref="/student">
-      <div className="grid w-full max-w-3xl gap-4 md:grid-cols-2">
-        {baronWords.map((word) => {
-          const known = progress.knownWords.includes(word.id);
-          return (
-            <div
-              key={word.id}
-              className={cn(
-                "rounded-[28px] border-2 border-[var(--baron-midnight)] p-6",
-                known ? "bg-[var(--baron-sunshine)]" : "bg-white opacity-60",
-              )}
-            >
-              <p className="baron-display text-[32px] font-semibold">{word.label}</p>
-              <p className="mt-2 font-extrabold">{word.hint}</p>
-              <p className="mt-2 text-sm font-black">{known ? "Learned" : "Not yet"}</p>
-            </div>
-          );
-        })}
-      </div>
-      <BaronPrimaryButton href="/student/creations">My Creations</BaronPrimaryButton>
-    </Screen>
-  );
-};
-
 export const BaronCreationsView = ({ child }: { child: BaronChild }) => {
-  const { progress } = useBaronLearning();
-  const items = progress.creations.length
-    ? progress.creations
-    : ["No creations yet — finish Play, Do or Review"];
-  return (
-    <Screen title="My Creations" backHref="/student/word-wall">
-      <p className="baron-display text-center text-[28px] font-semibold">{child.name}&apos;s gallery</p>
-      <div className="grid w-full max-w-3xl gap-4 md:grid-cols-2">
-        {items.map((title) => (
-          <div key={title} className="rounded-[28px] border-2 border-[var(--baron-midnight)] bg-white p-6">
-            <div className="mb-4 flex aspect-video items-center justify-center rounded-2xl bg-[var(--baron-paper)]">
-              <img src="/baron/devices/computer.svg" alt="" className="size-16 opacity-70" />
-            </div>
-            <p className="font-black">{title}</p>
-          </div>
-        ))}
-      </div>
-    </Screen>
-  );
-};
+  const { progress, advanceAdventure } = useBaronLearning();
+  const items = progress.creations;
+  const empty = items.length === 0;
 
-export const BaronTogetherView = () => {
-  const { progress, addTeamPetal } = useBaronLearning();
+  useEffect(() => {
+    advanceAdventure(13);
+  }, [advanceAdventure]);
+
   return (
-    <Screen title="Class team goal" backHref="/student">
-      <img src="/baron/icons/flower.svg" alt="" className="h-48 w-auto" />
-      <p className="baron-display max-w-xl text-center text-[32px] font-semibold">
-        Water the class flower together
-      </p>
-      <p className="text-center text-lg font-extrabold">{progress.teamPetals} of 5 petals grown</p>
-      <div className="flex gap-2">
-        {Array.from({ length: 5 }).map((_, i) => (
+    <div className="flex flex-1 flex-col gap-6">
+      <BaronPageHeader
+        title="My Creations"
+        backHref="/student/adventure"
+        speakText={`${child.name}'s gallery. Finish Draw, Trail, or activities to hang new art on the wall.`}
+      />
+      <p className="relative z-10 text-center font-extrabold text-[#788295]">{child.name}&apos;s gallery wall</p>
+      <div className="relative z-10 mx-auto w-full max-w-4xl flex-1">
+        <div className="relative min-h-[320px] overflow-hidden rounded-[32px] border-[3px] border-[var(--baron-midnight)]/20 bg-[var(--baron-paper)] p-5 md:p-8">
           <div
-            key={i}
-            className={cn(
-              "size-8 rounded-full border-2 border-[var(--baron-midnight)]",
-              i < progress.teamPetals ? "bg-[var(--baron-mint)]" : "bg-white",
-            )}
+            className="absolute inset-0 opacity-40"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, rgba(38,52,81,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(38,52,81,0.08) 1px, transparent 1px)",
+              backgroundSize: "28px 28px",
+            }}
           />
-        ))}
+          {empty ? (
+            <div className="relative z-10 flex h-full min-h-[280px] flex-col items-center justify-center gap-4 text-center">
+              <Pixel size="md" />
+              <p className="baron-display text-xl font-semibold">No art yet</p>
+              <p className="max-w-md font-extrabold text-[#788295]">
+                Finish Draw a computer or Treasure trail to hang your first creation.
+              </p>
+              <BaronPrimaryButton href="/student/lessons/hello-computer/draw-computer">
+                Go draw
+              </BaronPrimaryButton>
+            </div>
+          ) : (
+            <div className="relative z-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {items.map((title, index) => (
+                <div
+                  key={`${title}-${index}`}
+                  className="rotate-[-1deg] rounded-[24px] border-[3px] border-[var(--baron-midnight)] bg-white p-4 shadow-[0_5px_0_0_var(--baron-shadow)] odd:rotate-[1.5deg]"
+                >
+                  <div className="mb-3 flex aspect-[4/3] items-center justify-center rounded-[18px] bg-[var(--baron-blueberry)]/40">
+                    <img
+                      src={index % 2 === 0 ? "/baron/devices/computer.svg" : "/baron/icons/star.svg"}
+                      alt=""
+                      className="size-16 object-contain"
+                    />
+                  </div>
+                  <p className="text-center font-black">{title}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
-      <BaronPrimaryButton onClick={addTeamPetal} disabled={progress.teamPetals >= 5}>
-        {progress.teamPetals >= 5 ? "Garden full!" : "Add a petal"}
-      </BaronPrimaryButton>
-    </Screen>
+    </div>
   );
 };
 
@@ -275,7 +183,7 @@ export const BaronProgressView = ({ child }: { child: BaronChild }) => {
       <div className="flex items-center gap-4">
         <img src={child.avatar} alt="" className="size-20" />
         <div>
-          <p className="baron-display text-[28px] font-semibold">{child.name}&apos;s discoveries</p>
+          <p className="baron-display text-xl font-semibold">{child.name}&apos;s discoveries</p>
           <p className="font-extrabold flex items-center gap-2">
             <img src="/baron/icons/star.svg" alt="" className="size-6" />
             {progress.stars} stars saved
@@ -296,19 +204,23 @@ export const BaronProgressView = ({ child }: { child: BaronChild }) => {
 };
 
 export const BaronCertificateView = ({ child }: { child: BaronChild }) => {
-  const { progress } = useBaronLearning();
+  const { progress, advanceAdventureThrough } = useBaronLearning();
   const celebrated = progress.lessonComplete;
+
+  useEffect(() => {
+    if (celebrated) advanceAdventureThrough(8);
+  }, [advanceAdventureThrough, celebrated]);
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <BaronPageHeader title="Certificate" backHref="/student/progress" autoSpeak={false} />
+      <BaronPageHeader title="Certificate" backHref="/student/adventure" autoSpeak={false} />
       {celebrated ? <ConfettiBurst active count={180} /> : null}
       <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-6">
         <div className="relative w-full max-w-3xl rounded-[28px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-paper)] p-8">
           <div className="relative z-10 flex flex-col gap-6 md:flex-row md:items-center">
             <div className="flex-1 text-center">
               <img src="/brand/ni-logo.png" alt="Nugi Innovations" className="mx-auto h-12 w-auto" />
-              <p className="baron-display mt-4 text-[36px] font-semibold">Well done, {child.name}!</p>
+              <p className="baron-display mt-4 text-[24px] font-semibold">Well done, {child.name}!</p>
               <p className="mt-3 font-extrabold">
                 {celebrated
                   ? "Completed Lesson 1: Hello, Computer!"
@@ -316,7 +228,7 @@ export const BaronCertificateView = ({ child }: { child: BaronChild }) => {
               </p>
               <p className="mt-2 font-black">{progress.stars} stars</p>
               {celebrated ? (
-                <p className="mt-3 text-lg font-black text-[#178a56]">You did an amazing job!</p>
+                <p className="mt-3 text-sm font-black text-[#178a56]">You did an amazing job!</p>
               ) : null}
             </div>
             <Pixel size="md" />
@@ -371,7 +283,7 @@ export const BaronSettingsView = () => {
         <div className="border-b border-[var(--baron-pebble)] py-4">
           <div className="mb-3 flex items-center justify-between">
             <div>
-              <p className="text-xl font-black">Volume</p>
+              <p className="text-base font-black">Volume</p>
               <p className="text-sm font-bold text-[#788295]">How loud should sounds be?</p>
             </div>
             <span className="font-black">{s.volume}</span>
@@ -418,7 +330,7 @@ export const BaronSettingsView = () => {
           ["/student/break", "Break time"],
           ["/student/offline", "Offline"],
           ["/student/certificate", "Certificate"],
-          ["/student/together", "Class team goal"],
+          ["/student/together", "Growing garden"],
           ["/student/creations", "My Creations"],
         ].map(([href, label]) => (
           <Link
@@ -437,9 +349,13 @@ export const BaronSettingsView = () => {
 export const BaronParentView = ({ child }: { child: BaronChild }) => {
   const { progress } = useBaronLearning();
   return (
-    <Screen title="Parent corner" backHref="/student/settings">
+    <Screen
+      title="Parent corner"
+      backHref="/student/settings"
+      speakText={`Grown-up corner for ${child.name}. Read tips and open printable sheets.`}
+    >
       <div className="w-full max-w-3xl rounded-[28px] border-2 border-[var(--baron-midnight)] bg-white p-6">
-        <p className="baron-display text-[28px] font-semibold">Grown-up check</p>
+        <p className="baron-display text-xl font-semibold">Grown-up check</p>
         <p className="mt-2 font-extrabold">
           {child.name} has {progress.stars} stars · lesson {progress.lessonComplete ? "complete" : "in progress"}
         </p>
@@ -447,18 +363,29 @@ export const BaronParentView = ({ child }: { child: BaronChild }) => {
       <div className="grid w-full max-w-3xl gap-4 md:grid-cols-2">
         <div className="rounded-[28px] border-2 border-[var(--baron-midnight)] bg-[var(--baron-mint)] p-6">
           <p className="baron-display text-2xl font-semibold">At-home tips</p>
-          <p className="mt-3 font-extrabold">Sit together for Watch, then let them lead Play and Do.</p>
+          <p className="mt-3 font-extrabold">Sit together for Watch, then let them lead Tap and Draw.</p>
         </div>
         <div className="rounded-[28px] border-2 border-[var(--baron-midnight)] bg-[var(--baron-paper)] p-6">
           <p className="baron-display text-2xl font-semibold">Printable activities</p>
           <div className="mt-4 space-y-3">
             {baronPrintables.map((item) => (
-              <div key={item.id} className="flex items-center justify-between gap-3 rounded-[20px] bg-white px-4 py-3">
-                <span className="font-black">{item.title}</span>
-                <span className="rounded-[16px] bg-[var(--baron-blueberry)] px-3 py-2 text-sm font-black opacity-60">
-                  PDF soon
+              <Link
+                key={item.id}
+                href={item.href}
+                className="baron-interactive flex items-center justify-between gap-3 rounded-[20px] bg-white px-4 py-3"
+                onClick={() => {
+                  unlockBaronAudio();
+                  playBaronSfx("pages");
+                }}
+              >
+                <span>
+                  <span className="block font-black">{item.title}</span>
+                  <span className="text-sm font-bold text-[#788295]">{item.blurb}</span>
                 </span>
-              </div>
+                <span className="rounded-[16px] bg-[var(--baron-blueberry)] px-3 py-2 text-sm font-black">
+                  Open
+                </span>
+              </Link>
             ))}
           </div>
         </div>
@@ -479,7 +406,7 @@ export const BaronParentProgressView = ({ child }: { child: BaronChild }) => {
     <Screen title="Parent progress" backHref="/student/parent">
       <div className="flex flex-wrap items-center gap-4">
         <img src={child.avatar} alt="" className="size-16" />
-        <p className="baron-display text-[28px] font-semibold">{child.name}</p>
+        <p className="baron-display text-xl font-semibold">{child.name}</p>
       </div>
       <div className="grid w-full max-w-3xl gap-4 md:grid-cols-3">
         {[
@@ -489,7 +416,7 @@ export const BaronParentProgressView = ({ child }: { child: BaronChild }) => {
         ].map(([label, value]) => (
           <div key={String(label)} className="rounded-[28px] border-2 border-[var(--baron-midnight)] bg-white p-5 text-center">
             <p className="text-sm font-black text-[#788295]">{label}</p>
-            <p className="baron-display mt-2 text-[32px] font-semibold">{value}</p>
+            <p className="baron-display mt-2 text-[22px] font-semibold">{value}</p>
           </div>
         ))}
       </div>
@@ -513,15 +440,28 @@ export const BaronParentProgressView = ({ child }: { child: BaronChild }) => {
 export const BaronWelcomeBackView = ({ child }: { child: BaronChild }) => {
   const { progress, currentStage } = useBaronLearning();
   return (
-    <Screen title="Welcome back" backHref="/student/who">
-      <img src={child.avatar} alt="" className="size-28" />
-      <p className="baron-display text-center text-[40px] font-semibold">Welcome back, {child.name}!</p>
-      <div className="flex items-center gap-3 rounded-[20px] bg-[var(--baron-sunshine)] px-4 py-3">
-        <img src="/baron/icons/star.svg" alt="" className="size-10" />
-        <span className="baron-display text-[28px] font-semibold">{progress.stars} stars saved</span>
+    <div className="flex flex-1 flex-col gap-6">
+      <BaronPageHeader
+        title="Welcome back"
+        backHref="/student/who"
+        speakText={`Welcome back, ${child.name}! You have ${progress.stars} stars saved. Continue your adventure.`}
+      />
+      <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-6">
+        <div className="relative flex w-full max-w-xl flex-col items-center gap-5 overflow-hidden rounded-[36px] border-[3px] border-[var(--baron-midnight)]/20 bg-gradient-to-b from-[var(--baron-sunshine)]/60 to-[var(--baron-mint)]/50 p-8 text-center">
+          <img src="/baron/scenery/cloud-1.svg" alt="" className="absolute left-6 top-4 h-10 opacity-80" />
+          <img src={child.avatar} alt="" className="relative z-10 size-28 rounded-full border-[3px] border-[var(--baron-midnight)] bg-white object-contain" />
+          <p className="baron-display relative z-10 text-[26px] font-semibold">Welcome back, {child.name}!</p>
+          <div className="relative z-10 flex items-center gap-3 rounded-[20px] bg-white/90 px-4 py-3">
+            <img src="/baron/icons/star.svg" alt="" className="size-10" />
+            <span className="baron-display text-xl font-semibold">{progress.stars} stars saved</span>
+          </div>
+          <Pixel size="md" />
+        </div>
+        <BaronPrimaryButton href={stagePath(currentStage)} className="w-[300px]">
+          Continue adventure
+        </BaronPrimaryButton>
       </div>
-      <BaronPrimaryButton href={stagePath(currentStage)}>Continue adventure</BaronPrimaryButton>
-    </Screen>
+    </div>
   );
 };
 
@@ -545,7 +485,7 @@ const ToggleRow = ({
     className="baron-interactive flex w-full items-center justify-between gap-4 border-b border-[var(--baron-pebble)] py-4 text-left last:border-0"
   >
     <div>
-      <p className="text-xl font-black">{label}</p>
+      <p className="text-base font-black">{label}</p>
       <p className="text-sm font-bold text-[#788295]">{description}</p>
     </div>
     <span className="rounded-full bg-[var(--baron-mint)] px-4 py-2 font-black">{value}</span>

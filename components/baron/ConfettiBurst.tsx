@@ -25,11 +25,14 @@ export const ConfettiBurst = ({
   active = true,
   count = 160,
   replayKey = 0,
+  withCheer = true,
 }: {
   active?: boolean;
   count?: number;
   /** Change to restart the burst. */
   replayKey?: number;
+  /** Set false for quiet confetti (no crowd cheer / Yaaay). */
+  withCheer?: boolean;
   className?: string;
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -46,8 +49,8 @@ export const ConfettiBurst = ({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    // Cheer + confetti start together
-    void playBaronCelebrate({ force: true });
+    // Cheer + confetti start together (optional — stretch uses quiet bursts mid-session)
+    if (withCheer) void playBaronCelebrate({ force: true });
 
     const resize = () => {
       canvas.width = window.innerWidth;
@@ -137,7 +140,7 @@ export const ConfettiBurst = ({
       window.removeEventListener("resize", resize);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     };
-  }, [active, count, mounted, replayKey]);
+  }, [active, count, mounted, replayKey, withCheer]);
 
   if (!mounted || !active) return null;
 
