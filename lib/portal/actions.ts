@@ -47,5 +47,13 @@ export const selectBaronChild = async (childId: string) => {
     path: "/",
     maxAge: 60 * 60 * 24 * 14,
   });
-  redirect("/student");
+  // Returning session greeting before home / lesson
+  redirect("/student/welcome-back");
+};
+
+/** Clears the active Baron child cookie after remove/edit flows. */
+export const clearBaronChild = async () => {
+  const { baronChildCookie } = await import("@/lib/portal/baron-session");
+  const jar = await cookies();
+  jar.delete(baronChildCookie);
 };

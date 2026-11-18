@@ -9,7 +9,14 @@ import {
   type BaronLessonStageId,
 } from "@/lib/portal/baron-curriculum";
 import { useBaronLearning } from "@/components/baron/BaronLearningState";
-import { BaronPageHeader, BaronPrimaryButton, ProgressStep } from "@/components/baron/BaronControls";
+import {
+  BaronPageHeader,
+  BaronPrimaryButton,
+  BaronSecondaryButton,
+  BaronSpeakerButton,
+  BaronTaskNarrator,
+  ProgressStep,
+} from "@/components/baron/BaronControls";
 import { Pixel } from "@/components/baron/Pixel";
 import { FunComputer } from "@/components/baron/FunComputer";
 import { ConfettiBurst } from "@/components/baron/ConfettiBurst";
@@ -278,20 +285,26 @@ export const IslandAdventureView = ({ child }: { child: BaronChild }) => {
   );
 };
 
+const TAP_CHOICES = [
+  { id: "computer", label: "Computer", icon: "/baron/devices/computer.svg", correct: true, fun: true },
+  { id: "mouse", label: "Mouse", icon: "/baron/devices/mouse.svg", correct: false, fun: false },
+  { id: "keyboard", label: "Keyboard", icon: "/baron/icons/keyboard.svg", correct: false, fun: false },
+  { id: "book", label: "Book", icon: "/baron/icons/book.svg", correct: false, fun: false },
+  { id: "butterfly", label: "Butterfly", icon: "/baron/icons/butterfly.svg", correct: false, fun: false },
+  { id: "circle", label: "Circle", icon: "/baron/icons/circle-outline.svg", correct: false, fun: false },
+  { id: "hat", label: "Hat", icon: "/baron/icons/hat.svg", correct: false, fun: false },
+  { id: "chest", label: "Chest", icon: "/baron/icons/chest.svg", correct: false, fun: false },
+] as const;
+
 export const TapComputerView = () => {
   const router = useRouter();
-  const { completeStage, canEnter } = useBaronLearning();
-  const choices = [
-    { id: "computer", label: "Computer", icon: "/baron/devices/computer.svg", correct: true, fun: true },
-    { id: "flower", label: "Flower", icon: "/baron/icons/flower.svg", correct: false, fun: false },
-    { id: "mouse", label: "Mouse", icon: "/baron/devices/mouse.svg", correct: true, fun: false },
-    { id: "star", label: "Star", icon: "/baron/icons/star.svg", correct: false, fun: false },
-    { id: "chest", label: "Chest", icon: "/baron/icons/chest.svg", correct: false, fun: false },
-    { id: "computer2", label: "Screen", icon: "/baron/devices/computer.svg", correct: true, fun: true },
-  ];
-  const [picked, setPicked] = useState<string[]>([]);
-  const needed = choices.filter((c) => c.correct).map((c) => c.id);
-  const complete = needed.every((id) => picked.includes(id));
+  const { completeStage, canEnter, stageState, progress } = useBaronLearning();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<"idle" | "success" | "retry">("idle");
+  const [earnedStar, setEarnedStar] = useState(false);
+  const doneRef = useRef(false);
+
+  const prompt = "Tap the Computer. Find the friendly computer and tap it.";
 
   useEffect(() => {
     if (!canEnter("tap-computer" as never) && !canEnter("play" as never)) {
@@ -299,61 +312,154 @@ export const TapComputerView = () => {
     }
   }, [canEnter, router]);
 
-  const toggle = (id: string, correct: boolean) => {
+  const onPick = (id: string, correct: boolean) => {
+    if (doneRef.current) return;
     unlockBaronAudio();
+    setSelectedId(id);
+
     if (!correct) {
       playBaronSfx("error-soft");
+      setFeedback("retry");
+      speakBaron("Try again. Look together.", progress.settings.volume, { chime: false, style: "task" });
       return;
     }
-    playBaronSfx("tap");
-    setPicked((current) => (current.includes(id) ? current : [...current, id]));
+
+    playBaronSfx("success");
+    setFeedback("success");
+    setEarnedStar(true);
+    doneRef.current = true;
+    completeStage("tap-computer" as never, {
+      stars: 1,
+      sticker: "computer",
+      word: "tap",
+      creation: "Tap a computer",
+    });
+    speakBaron("You did it! Computer!", progress.settings.volume, { chime: false, style: "cheer" });
   };
 
+  const starFilled =
+    earnedStar ||
+    progress.completedStages.includes("tap-computer") ||
+    progress.completedStages.includes("play");
+
   return (
-    <LessonFrame
-      title="Tap a computer"
-      backHref={`/student/lessons/${lesson.id}`}
-      speakText={lesson.stages[1].prompt}
-    >
-      <p className="mb-4 text-center text-sm font-extrabold">{lesson.stages[1].prompt}</p>
-      <div className="grid w-full max-w-3xl grid-cols-2 gap-3 md:grid-cols-3">
-        {choices.map((choice) => {
-          const selected = picked.includes(choice.id);
-          return (
-            <button
-              key={choice.id}
-              type="button"
-              onClick={() => toggle(choice.id, choice.correct)}
-              className={cn(
-                "baron-interactive flex flex-col items-center gap-2 rounded-[24px] border-2 border-[var(--baron-midnight)] bg-white p-4",
-                selected && "bg-[var(--baron-mint)]",
-                !choice.correct && picked.length && "opacity-60",
-              )}
-            >
-              {choice.fun ? (
-                <FunComputer size="sm" interactive={false} />
-              ) : (
-                <img src={choice.icon} alt="" className="size-16 object-contain" />
-              )}
-              <span className="font-black">{choice.label}</span>
-            </button>
-          );
-        })}
+    <div className="relative z-10 flex flex-1 flex-col gap-3 md:gap-4">
+      {/* Header */}
+      <div className="relative flex h-[56px] w-full items-center">
+        <BaronSecondaryButton href={stagePath(lesson.id, "watch")} className="relative z-10 w-[112px]">
+          Back
+        </BaronSecondaryButton>
+        <h1 className="pointer-events-none absolute inset-x-0 text-center baron-display text-2xl font-semibold text-[var(--baron-midnight)] md:text-[28px]">
+          Tap the Computer
+        </h1>
+        <div className="relative z-10 ml-auto">
+          <BaronSpeakerButton />
+        </div>
+        <BaronTaskNarrator text={prompt} onceKey="tap-the-computer" />
       </div>
-      {complete ? <p className="mt-4 font-black text-[#178a56]">You did it!</p> : null}
-      <BaronPrimaryButton
-        className="mt-4"
-        disabled={!complete}
-        sound="success"
-        onClick={() => {
-          playBaronSfx("success");
-          completeStage("tap-computer" as never, { stars: 1, sticker: "computer", word: "tap", creation: "Tap a computer" });
-          router.push(stagePath(lesson.id, "draw-computer"));
-        }}
-      >
-        Next: Draw a computer
-      </BaronPrimaryButton>
-    </LessonFrame>
+
+      {/* Progress + stars */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex flex-1 flex-wrap justify-center gap-3 md:gap-5">
+          <ProgressStep label="Watch" state={stageState("watch")} />
+          <ProgressStep label="Play" state={stageState("tap-computer")} />
+          <ProgressStep label="Do" state={stageState("draw-computer")} />
+          <ProgressStep label="Star" state={stageState("star-time")} />
+        </div>
+        <div className="flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-2 shadow-[0_3px_0_rgba(38,52,81,0.06)]">
+          {[0, 1, 2].map((i) => (
+            <img
+              key={i}
+              src="/baron/icons/star.svg"
+              alt=""
+              className={cn("size-7 md:size-8", i === 0 && starFilled ? "opacity-100" : "opacity-35")}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Grid + Pixel */}
+      <div className="relative flex min-h-0 flex-1 items-center justify-center gap-3 md:gap-6">
+        <div className="grid w-full max-w-[640px] grid-cols-4 gap-3 md:gap-4">
+          {TAP_CHOICES.map((choice) => {
+            const selected = selectedId === choice.id;
+            const correctPick = selected && choice.correct;
+            const wrongPick = selected && !choice.correct;
+            return (
+              <button
+                key={choice.id}
+                type="button"
+                onClick={() => onPick(choice.id, choice.correct)}
+                disabled={feedback === "success" && !choice.correct}
+                className={cn(
+                  "baron-interactive aspect-square rounded-[24px] border-[3px] border-[var(--baron-midnight)] bg-white p-2 shadow-[0_4px_0_0_rgba(38,52,81,0.08)] md:rounded-[28px] md:p-3",
+                  correctPick && "bg-[var(--baron-sunshine)] shadow-[0_5px_0_0_var(--baron-shadow)]",
+                  wrongPick && "bg-[var(--baron-peach)]",
+                )}
+                aria-label={choice.label}
+              >
+                <span className="flex h-full w-full items-center justify-center">
+                  {choice.fun ? (
+                    <FunComputer size="sm" interactive={false} />
+                  ) : (
+                    <img src={choice.icon} alt="" className="size-[68%] max-h-16 object-contain md:size-[72%] md:max-h-20" />
+                  )}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="relative hidden shrink-0 sm:block">
+          <span
+            className="baron-display absolute -left-1 top-2 text-3xl font-semibold text-[var(--baron-midnight)] md:-left-2 md:text-4xl"
+            aria-hidden
+          >
+            ?
+          </span>
+          <Pixel size="md" interactive={false} className="!h-[160px] !w-[170px] md:!h-[200px] md:!w-[212px]" />
+        </div>
+      </div>
+
+      {/* Pass / fail feedback — only one shows based on the pick */}
+      <div className="flex min-h-[72px] flex-col items-center justify-end gap-3 pb-1">
+        {feedback === "success" ? (
+          <>
+            <div className="flex min-h-[64px] w-full max-w-md items-center gap-3 rounded-[22px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-mint)] px-4 py-3 shadow-[0_4px_0_0_rgba(38,52,81,0.08)]">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white">
+                <img src="/baron/icons/sparkle-burst.svg" alt="" className="size-6" />
+              </span>
+              <div className="leading-tight">
+                <p className="baron-display text-lg font-semibold md:text-xl">You did it!</p>
+                <p className="text-sm font-extrabold text-[var(--baron-midnight)]/80">Computer!</p>
+              </div>
+            </div>
+            <BaronPrimaryButton
+              className="w-[280px] max-w-full"
+              onClick={() => {
+                unlockBaronAudio();
+                playBaronSfx("click-primary");
+                router.push(stagePath(lesson.id, "draw-computer"));
+              }}
+            >
+              Next: Draw a computer
+            </BaronPrimaryButton>
+          </>
+        ) : null}
+
+        {feedback === "retry" ? (
+          <div className="flex min-h-[64px] w-full max-w-md items-center gap-3 rounded-[22px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-peach)] px-4 py-3 shadow-[0_4px_0_0_rgba(38,52,81,0.08)]">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white">
+              <img src="/baron/icons/refresh.svg" alt="" className="size-6" />
+            </span>
+            <div className="leading-tight">
+              <p className="baron-display text-lg font-semibold md:text-xl">Try again</p>
+              <p className="text-sm font-extrabold text-[var(--baron-midnight)]/80">Look together</p>
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </div>
   );
 };
 
@@ -506,42 +612,83 @@ export const DrawComputerView = () => {
 export const StarTimeView = () => {
   const router = useRouter();
   const { completeStage, progress } = useBaronLearning();
-  const [claimed, setClaimed] = useState(progress.completedStages.includes("star-time" as never) || progress.completedStages.includes("star" as never));
+  const [claimed, setClaimed] = useState(
+    progress.completedStages.includes("star-time" as never) || progress.completedStages.includes("star" as never),
+  );
+  const [burst, setBurst] = useState(false);
+
+  const claim = () => {
+    if (claimed) return;
+    unlockBaronAudio();
+    playBaronSfx("star");
+    completeStage("star-time" as never, { stars: 2, sticker: "star", hat: "party" });
+    setClaimed(true);
+    setBurst(true);
+  };
 
   return (
-    <LessonFrame
-      title="Star time"
-      backHref={stagePath(lesson.id, "draw-computer")}
-      speakText={lesson.stages[3].prompt}
-    >
-      <div className="relative flex min-h-[320px] w-full max-w-2xl flex-col items-center justify-center overflow-hidden rounded-[28px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-blueberry)]/30 p-6">
-        {Array.from({ length: 18 }).map((_, i) => (
-          <span
-            key={i}
-            className="pointer-events-none absolute size-3 rounded-full bg-[var(--baron-sunshine)]"
-            style={{ left: `${(i * 17) % 100}%`, top: `${(i * 29) % 100}%`, opacity: 0.8 }}
-          />
-        ))}
+    <div className="relative z-10 flex flex-1 flex-col">
+      <BaronPageHeader
+        title="Star time!"
+        backHref={stagePath(lesson.id, "draw-computer")}
+        speakText="Star time! One discovery. Brilliant! Collect your star and new hat, then tap Next."
+      />
+
+      {burst ? <ConfettiBurst active count={56} /> : null}
+
+      <div className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center gap-6 px-1 py-2">
+        <div className="flex w-full flex-col items-center gap-6 md:flex-row md:items-center md:justify-center md:gap-8 lg:gap-10">
+          <Pixel size="lg" className="!h-[200px] !w-[212px] md:!h-[240px] md:!w-[254px]" />
+
+          <button
+            type="button"
+            onClick={claim}
+            aria-label={claimed ? "Star collected" : "Collect your star"}
+            className={cn(
+              "baron-interactive relative flex size-[220px] shrink-0 flex-col items-center justify-center rounded-full border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-sunshine)] shadow-[0_6px_0_0_var(--baron-shadow)] md:size-[260px]",
+              !claimed && "baron-bounce-soft",
+            )}
+          >
+            <div className="flex size-[88px] items-center justify-center rounded-full border-[3px] border-[var(--baron-midnight)] bg-white md:size-[100px]">
+              <img src="/baron/icons/star.svg" alt="" className="size-12 md:size-14" />
+            </div>
+            <p className="mt-3 text-sm font-extrabold text-[var(--baron-midnight)] md:text-base">One discovery</p>
+            <p className="baron-display text-[28px] font-semibold text-[var(--baron-midnight)] md:text-[34px]">
+              Brilliant!
+            </p>
+          </button>
+
+          <div className="flex flex-col items-center gap-2">
+            <div className="flex size-[120px] items-center justify-center rounded-[28px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-sunshine)] shadow-[0_5px_0_0_var(--baron-shadow)] md:size-[136px] md:rounded-[32px]">
+              <img src="/baron/icons/hat.svg" alt="" className="size-16 md:size-[72px]" />
+            </div>
+            <p className="baron-display text-lg font-semibold text-[var(--baron-midnight)] md:text-xl">New hat!</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="relative z-10 flex flex-wrap items-center justify-center gap-3 pb-2 pt-1 md:gap-4">
         <button
           type="button"
-          onClick={() => {
-            if (claimed) return;
-            unlockBaronAudio();
-            playBaronSfx("star");
-            completeStage("star-time" as never, { stars: 2, sticker: "star", hat: "party" });
-            setClaimed(true);
-          }}
-          className="baron-interactive relative z-10 flex flex-col items-center gap-3 rounded-[28px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-sunshine)] px-10 py-8 shadow-[0_5px_0_0_var(--baron-shadow)]"
+          onClick={claim}
+          disabled={claimed}
+          className={cn(
+            "baron-btn-primary min-w-[132px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-sunshine)]",
+            claimed && "pointer-events-none opacity-60",
+          )}
         >
-          <img src="/baron/icons/star.svg" alt="" className={cn("size-24", !claimed && "animate-bounce")} />
-          <p className="baron-display text-[22px] font-semibold">{claimed ? "Star collected!" : "Tap for Star time"}</p>
+          {claimed ? "Collected" : "Collect"}
+          <img src="/baron/icons/star.svg" alt="" className="size-5" />
         </button>
-        <Pixel size="sm" className="relative z-10 mt-4" />
+        <BaronPrimaryButton
+          className="min-w-[132px]"
+          disabled={!claimed}
+          onClick={() => router.push(stagePath(lesson.id, "quiz"))}
+        >
+          Next
+        </BaronPrimaryButton>
       </div>
-      <BaronPrimaryButton className="mt-4" disabled={!claimed} onClick={() => router.push(stagePath(lesson.id, "quiz"))}>
-        Next: Quiz
-      </BaronPrimaryButton>
-    </LessonFrame>
+    </div>
   );
 };
 
@@ -829,7 +976,7 @@ export const TreasureTrailView = () => {
       {finished ? (
         <TrailBackdrop>
           <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-3 px-4 py-8">
-            <ConfettiBurst active count={140} />
+            <ConfettiBurst active count={56} />
             <img src="/baron/icons/chest.svg" alt="" className="size-28 baron-bounce-soft md:size-32" />
             <p className="baron-display text-[24px] font-semibold">Treasure reached!</p>
             <p className="font-extrabold text-[#178a56]">Great review — the chest is open</p>
@@ -865,48 +1012,80 @@ export const TreasureTrailView = () => {
 };
 
 export const YouDidItView = ({ child }: { child: BaronChild }) => {
+  const router = useRouter();
   const { progress, advanceAdventure } = useBaronLearning();
   const score = progress.quizScore;
-  const task = `You did it, ${child.name}! You scored ${score?.correct ?? 0} out of ${score?.total ?? 3}. You have ${progress.stars} stars. Open your certificate to celebrate!`;
+  const starCount = Math.min(3, Math.max(1, score?.correct ?? progress.stars ?? 1));
+  const task = `You did it, ${child.name}! Great exploring. You earned a Computer explorer badge. Collect your rewards!`;
 
   useEffect(() => {
     advanceAdventure(7);
   }, [advanceAdventure]);
 
+  const collect = () => {
+    unlockBaronAudio();
+    playBaronSfx("star");
+    advanceAdventure(7);
+    router.push("/student/certificate");
+  };
+
   return (
-    <LessonFrame title="You did it!" backHref={stagePath(lesson.id, "quiz")} speakText={task}>
-      <ConfettiBurst active count={180} />
-      <div className="relative w-full max-w-2xl rounded-[28px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-mint)] p-8 text-center">
-        <p className="baron-display relative z-10 text-xl font-semibold">You did it!</p>
-        <p className="relative z-10 mt-3 text-base font-extrabold">
-          {child.name} scored {score?.correct ?? 0}/{score?.total ?? 3}
-        </p>
-        <p className="relative z-10 mt-2 font-black">{progress.stars} stars saved</p>
-        <Pixel size="md" className="relative z-10 mx-auto mt-4" />
+    <div className="relative z-10 flex flex-1 flex-col items-center">
+      <BaronPageHeader
+        title="You did it!"
+        backHref={stagePath(lesson.id, "quiz")}
+        speakText={task}
+        speakStyle="cheer"
+      />
+
+      <ConfettiBurst active count={64} />
+
+      <div className="flex w-full flex-1 flex-col items-center justify-center gap-6 px-2 py-4 md:gap-8">
+        {/* Three star rewards */}
+        <div className="flex flex-wrap items-start justify-center gap-4 md:gap-6">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="flex w-[88px] flex-col items-center gap-2 md:w-[100px]">
+              <div
+                className={cn(
+                  "flex size-[72px] items-center justify-center rounded-full border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-sunshine)] shadow-[0_4px_0_0_var(--baron-shadow)] md:size-[84px]",
+                  i < starCount ? "baron-bounce-soft" : "opacity-40 grayscale",
+                )}
+                style={{ animationDelay: `${i * 0.15}s` }}
+              >
+                <img src="/baron/icons/star.svg" alt="" className="size-9 md:size-10" />
+              </div>
+              <p className="text-center text-xs font-extrabold text-[var(--baron-midnight)] md:text-sm">
+                Great exploring
+              </p>
+            </div>
+          ))}
+        </div>
+
+        {/* Pixel + new badge */}
+        <div className="flex w-full max-w-3xl flex-col items-center gap-6 sm:flex-row sm:items-end sm:justify-center sm:gap-10 md:gap-14">
+          <Pixel size="lg" className="!h-[200px] !w-[212px] md:!h-[240px] md:!w-[254px]" />
+
+          <div className="flex flex-col items-center gap-2">
+            <div className="flex size-[120px] items-center justify-center rounded-[28px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-sunshine)] shadow-[0_5px_0_0_var(--baron-shadow)] md:size-[140px] md:rounded-[32px]">
+              <img src="/baron/icons/pointer.svg" alt="" className="size-14 md:size-16" />
+            </div>
+            <p className="text-sm font-extrabold text-[var(--baron-midnight)] md:text-base">Computer explorer</p>
+            <p className="baron-display text-xl font-semibold text-[var(--baron-midnight)] md:text-2xl">New badge!</p>
+          </div>
+        </div>
       </div>
-      <div className="mt-4 flex flex-wrap justify-center gap-3">
-        <BaronPrimaryButton
-          href="/student/certificate"
-          onClick={() => {
-            unlockBaronAudio();
-            advanceAdventure(7);
-          }}
+
+      <div className="relative z-10 flex justify-center pb-2 pt-1">
+        <button
+          type="button"
+          onClick={collect}
+          className="baron-btn-primary h-[56px] min-w-[180px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-sunshine)] px-8 text-lg"
         >
-          Certificate
-        </BaronPrimaryButton>
-        <Link
-          href="/student/adventure"
-          className="baron-btn-secondary"
-          onClick={() => {
-            unlockBaronAudio();
-            playBaronSfx("map");
-            advanceAdventure(7);
-          }}
-        >
-          Island map
-        </Link>
+          Collect
+          <img src="/baron/icons/star.svg" alt="" className="size-5" />
+        </button>
       </div>
-    </LessonFrame>
+    </div>
   );
 };
 
@@ -992,100 +1171,140 @@ export const GrowingGardenView = () => {
   const score = gardenScore(progress);
   const pct = Math.round((score / GARDEN_GOAL) * 100);
   const bloomCount = Math.min(5, Math.max(1, Math.ceil((score / GARDEN_GOAL) * 5)));
+  const full = score >= GARDEN_GOAL;
   const continueHref = progress.lessonComplete
     ? "/student/map"
     : stagePath(lesson.id, currentStage as never);
 
-  const flowerBeds = [
-    { left: "22%", bottom: "38%", h: "22%", delay: "0s" },
-    { left: "38%", bottom: "44%", h: "28%", delay: "0.15s" },
-    { left: "52%", bottom: "40%", h: "24%", delay: "0.3s" },
-    { left: "66%", bottom: "46%", h: "30%", delay: "0.45s" },
-    { left: "78%", bottom: "36%", h: "20%", delay: "0.6s" },
+  // Growing curve — each bloom a different height so the bed feels alive
+  const blooms = [
+    { label: "Watch", h: 118, sprout: 54 },
+    { label: "Tap", h: 142, sprout: 58 },
+    { label: "Draw", h: 168, sprout: 62 },
+    { label: "Star", h: 152, sprout: 56 },
+    { label: "Quiz", h: 186, sprout: 64 },
   ];
 
   return (
-    <div className="relative z-10 flex flex-1 flex-col gap-3">
+    <div className="relative z-10 flex min-h-0 flex-1 flex-col">
       <BaronPageHeader
         title="Our growing garden"
         backHref="/student"
         speakText={`Our growing garden. We grow together. You have ${score} out of ${GARDEN_GOAL} progress points. Every try helps. Keep growing!`}
       />
 
-      <div className="mx-auto w-full max-w-2xl shrink-0 text-center">
-        <p className="baron-display text-2xl font-semibold md:text-[26px]">We grow together</p>
-        <div className="relative mt-3 h-10 w-full overflow-hidden rounded-full border-[3px] border-[var(--baron-midnight)] bg-white shadow-[0_3px_0_rgba(38,52,81,0.08)]">
-          <div
-            className="absolute inset-y-0 left-0 rounded-full bg-[var(--baron-mint)] transition-all duration-700"
-            style={{ width: `${pct}%` }}
-          />
-          <div className="absolute inset-0 flex items-center justify-end gap-2 px-3">
-            <img src="/baron/icons/flower.svg" alt="" className="size-6" />
-            <span className="text-base font-black text-[var(--baron-midnight)]">
-              {score} / {GARDEN_GOAL}
-            </span>
+      <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center gap-5 px-3 py-3 md:gap-7 md:py-4">
+        {/* Garden sign — progress with personality */}
+        <div className="relative z-10 flex w-full max-w-[460px] flex-col items-center">
+          <div className="w-full rounded-[26px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-sunshine)] px-5 py-4 shadow-[0_5px_0_0_var(--baron-shadow)] md:rounded-[30px] md:px-6 md:py-5">
+            <p className="baron-display text-center text-xl font-semibold text-[var(--baron-midnight)] md:text-2xl">
+              We grow together
+            </p>
+            <div className="relative mt-3 flex h-11 items-center overflow-hidden rounded-full border-[3px] border-[var(--baron-midnight)] bg-white">
+              <div
+                className="absolute inset-y-0 left-0 bg-[var(--baron-mint)] transition-all duration-700"
+                style={{ width: `${Math.max(pct, 12)}%` }}
+              />
+              <div className="relative z-10 ml-auto mr-1.5 flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5">
+                <img src="/baron/icons/flower.svg?v=2" alt="" className="h-5 w-auto object-contain" />
+                <span className="text-sm font-black tabular-nums text-[var(--baron-midnight)]">
+                  {score} / {GARDEN_GOAL}
+                </span>
+              </div>
+            </div>
+            {full ? (
+              <p className="mt-2 text-center text-sm font-black text-[var(--baron-midnight)]">Garden complete!</p>
+            ) : null}
           </div>
+          <div className="h-8 w-4 rounded-b-md bg-[var(--baron-midnight)]" aria-hidden />
         </div>
-      </div>
 
-      <div className="relative mx-auto min-h-0 w-full max-w-5xl flex-1">
-        <div className="relative h-full min-h-[340px] overflow-hidden rounded-[32px] md:min-h-[400px]">
-          {/* Soft garden sky — matches Figma bands without fighting WorldScenery */}
-          <div className="absolute inset-0 bg-gradient-to-b from-[#B6C5FF]/35 via-transparent to-transparent" />
+        {/* Hero: Pixel cheers beside a living flower bed */}
+        <div className="relative z-10 flex w-full max-w-4xl flex-col items-center gap-4 sm:flex-row sm:items-end sm:justify-center sm:gap-6 md:gap-10">
+          <div className="flex flex-col items-center gap-2">
+            <div className="relative rounded-[20px] border-[3px] border-[var(--baron-midnight)] bg-white px-4 py-2 shadow-[0_4px_0_0_rgba(38,52,81,0.1)]">
+              <p className="text-sm font-black text-[var(--baron-midnight)] md:text-base">
+                <span className="mr-1 text-[#e86b8a]" aria-hidden>
+                  ♡
+                </span>
+                Every try helps
+              </p>
+              <span
+                className="absolute -bottom-2 left-1/2 size-3 -translate-x-1/2 rotate-45 border-b-[3px] border-r-[3px] border-[var(--baron-midnight)] bg-white"
+                aria-hidden
+              />
+            </div>
+            <Pixel size="lg" className="!h-[190px] !w-[200px] md:!h-[230px] md:!w-[244px]" />
+          </div>
 
-          {/* Peach + mint hills */}
-          <div className="absolute inset-x-[-8%] bottom-[28%] h-[42%] rounded-[50%] bg-[#FFD7BE]/90" />
-          <div className="absolute inset-x-[18%] bottom-[22%] h-[38%] rounded-[50%] bg-[#C6F4D6]/95" />
-          <div className="absolute inset-x-[-4%] bottom-0 h-[32%] rounded-t-[40%] bg-[var(--baron-sunshine)]" />
-
-          <img src="/baron/scenery/trail.svg" alt="" className="pointer-events-none absolute bottom-[6%] left-0 h-[18%] w-full object-contain opacity-90" />
-
-          {/* Trees */}
-          <img src="/baron/scenery/tree-1.svg" alt="" className="absolute bottom-[34%] left-[8%] h-[26%] w-auto" />
-          <img src="/baron/scenery/tree-2.svg" alt="" className="absolute bottom-[30%] right-[6%] h-[22%] w-auto" />
-          <img src="/baron/scenery/tree-1.svg" alt="" className="absolute bottom-[36%] right-[28%] h-[18%] w-auto opacity-90" />
-
-          {/* Flowers scale with progress */}
-          {flowerBeds.slice(0, bloomCount).map((bed, i) => (
+          <div className="relative w-full max-w-md">
+            {/* Soft trail behind the bed */}
             <img
-              key={i}
-              src="/baron/scenery/flower.svg"
+              src="/baron/scenery/trail.svg"
               alt=""
-              className="baron-bounce-soft absolute w-auto object-contain"
-              style={{ left: bed.left, bottom: bed.bottom, height: bed.h, animationDelay: bed.delay }}
+              className="pointer-events-none absolute -bottom-1 left-1/2 h-14 w-[120%] -translate-x-1/2 object-contain opacity-80"
             />
-          ))}
 
-          {/* Pixel cheers beside the garden */}
-          <div className="absolute bottom-[30%] left-[4%] z-10 md:left-[6%]">
-            <img src="/baron/pixel/twinkles.svg" alt="" className="absolute -left-2 -top-4 h-10 w-auto opacity-90" />
-            <Pixel size="lg" interactive={false} />
+            <div className="relative z-10 flex flex-col items-center">
+              <div className="flex items-end justify-center gap-1 px-2 sm:gap-2 md:gap-3">
+                {blooms.map((bloom, i) => {
+                  const grown = i < bloomCount;
+                  const height = grown ? bloom.h : bloom.sprout;
+                  return (
+                    <div key={bloom.label} className="flex w-[56px] flex-col items-center sm:w-[64px] md:w-[72px]">
+                      <div
+                        className={cn("flex items-end justify-center", grown && "baron-bounce-soft")}
+                        style={{ height: bloom.h, animationDelay: `${i * 0.14}s` }}
+                      >
+                        <img
+                          src="/baron/icons/flower.svg?v=2"
+                          alt=""
+                          className={cn(
+                            "w-full max-w-[70px] object-contain object-bottom transition-all duration-500",
+                            !grown && "opacity-40 grayscale",
+                          )}
+                          style={{ height }}
+                        />
+                      </div>
+                      <span
+                        className={cn(
+                          "mt-1 text-[11px] font-extrabold md:text-xs",
+                          grown ? "text-[var(--baron-midnight)]" : "text-[var(--baron-midnight)]/40",
+                        )}
+                      >
+                        {bloom.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Soil mound — plants the stems into the world */}
+              <svg
+                className="relative z-0 -mt-1 w-[min(100%,380px)]"
+                viewBox="0 0 380 28"
+                fill="none"
+                aria-hidden
+              >
+                <ellipse cx="190" cy="18" rx="178" ry="12" fill="#C6F4D6" stroke="#263451" strokeWidth="3" />
+                <ellipse cx="190" cy="16" rx="150" ry="7" fill="#9ED9B8" opacity="0.55" />
+              </svg>
+
+              <img
+                src="/baron/devices/computer.svg"
+                alt=""
+                className="absolute -left-1 bottom-6 size-11 opacity-95 md:-left-3 md:size-12"
+              />
+            </div>
           </div>
-
-          <img
-            src="/baron/devices/computer.svg"
-            alt=""
-            className="absolute bottom-[10%] right-[18%] size-12 opacity-90 md:size-14"
-          />
-
-          <p className="absolute bottom-[20%] left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 rounded-full bg-white/85 px-3 py-1.5 text-sm font-black text-[var(--baron-midnight)] md:bottom-[22%] md:text-base">
-            <span aria-hidden>♡</span>
-            Every try helps
-          </p>
         </div>
-      </div>
 
-      <div className="relative z-10 flex justify-center pb-1">
         <BaronPrimaryButton
           href={continueHref}
-          className="w-[280px] max-w-full"
+          className="relative z-10 h-[56px] w-[min(100%,300px)] text-lg md:w-[320px]"
           sound="garden"
-          onClick={() => {
-            unlockBaronAudio();
-            playBaronSfx("garden");
-          }}
         >
-          Keep growing
+          {full ? "See your map" : "Keep growing"}
         </BaronPrimaryButton>
       </div>
     </div>

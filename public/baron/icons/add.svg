@@ -1,3 +1,5 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="66.5" height="66.5" viewBox="0 0 66.5 66.5" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path id="Pictogram" d="M33.25 1.25V33.25M33.25 33.25V65.25M33.25 33.25H1.25M33.25 33.25H65.25" stroke-width="2.5" stroke-linecap="round" stroke="#263451"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <circle cx="32" cy="32" r="22" fill="#FFD6C1" stroke="#263451" stroke-width="3"/>
+  <circle cx="32" cy="32" r="15" fill="#FFE8DC"/>
+  <path d="M32 21v22M21 32h22" stroke="#263451" stroke-width="4" stroke-linecap="round"/>
 </svg>

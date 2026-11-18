@@ -57,19 +57,31 @@ export const BaronShell = ({
   showScenery?: boolean;
 }) => {
   const pathname = usePathname();
-  const hideChrome = pathname === "/student/who";
+  const hideChrome = pathname === "/student/who" || pathname === "/student/welcome-back";
   const hideBottomNav =
     hideChrome ||
     pathname === "/student/map" ||
-    /\/student\/lessons\/hello-computer\/(play|do|review|watch|tap-computer|draw-computer|star-time|quiz)/.test(
+    pathname === "/student/together" ||
+    pathname === "/student/creations" ||
+    pathname === "/student/chest" ||
+    pathname.startsWith("/student/activities/") ||
+    /\/student\/lessons\/hello-computer\/(play|do|review|watch|tap-computer|draw-computer|star-time|quiz|you-did-it)/.test(
       pathname,
     );
-  const hideScenery = hideChrome || pathname === "/student/map";
+  // Who's playing / Welcome back keep world scenery (quiet) so Pixel sits on the hills
+  const hideScenery = pathname === "/student/map";
   const quietScenery =
+    hideChrome ||
     pathname === "/student/together" ||
     pathname === "/student/adventure" ||
     pathname === "/student/treasure-trail" ||
-    pathname === "/student/break";
+    pathname === "/student/creations" ||
+    pathname === "/student/chest" ||
+    pathname.startsWith("/student/activities/") ||
+    pathname === "/student/break" ||
+    pathname.includes("/star-time") ||
+    pathname.includes("/you-did-it") ||
+    pathname.includes("/quiz/results");
   const { progress } = useBaronLearning();
   const textLarge = progress.settings.textSize === "large";
 

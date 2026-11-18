@@ -61,17 +61,17 @@ export const Pixel = ({ className, size = "md", interactive = true, pose, onActi
   const body = (
     <>
       <div className="relative h-[90%] w-full overflow-hidden">
-        <img src="/baron/pixel/twinkles.svg" alt="" className="baron-twinkle absolute inset-[16%_12%_30%_10%] h-auto w-auto" />
-        <img src="/baron/pixel/right-leg.svg" alt="" className="baron-pixel-leg absolute bottom-[8%] left-[35%] h-[15%] w-[12%]" />
-        <img src="/baron/pixel/left-leg.svg" alt="" className="baron-pixel-leg baron-pixel-leg-delay absolute bottom-[8%] right-[34%] h-[15%] w-[12%]" />
-        <img src="/baron/pixel/right-arm.svg" alt="" className="baron-pixel-arm absolute left-[12%] top-[30%] h-[36%] w-[25%]" />
-        <img src="/baron/pixel/left-arm.svg" alt="" className="baron-pixel-wave absolute right-[24%] top-[59%] h-[23%] w-[14%]" />
-        <img src="/baron/pixel/torso.svg" alt="" className="absolute bottom-[19%] left-[36%] h-[27%] w-[30%]" />
-        <img src="/baron/pixel/antenna.svg" alt="" className="baron-pixel-antenna absolute left-1/2 top-[6%] h-[14%] w-[6%] -translate-x-1/2" />
-        <img src="/baron/pixel/ears.svg" alt="" className="absolute left-[24%] top-[30%] h-[14%] w-[53%]" />
+        <img src="/baron/pixel/twinkles.svg" alt="" decoding="async" className="baron-twinkle absolute inset-[16%_12%_30%_10%] h-auto w-auto" />
+        <img src="/baron/pixel/right-leg.svg" alt="" decoding="async" className="baron-pixel-leg absolute bottom-[8%] left-[35%] h-[15%] w-[12%]" />
+        <img src="/baron/pixel/left-leg.svg" alt="" decoding="async" className="baron-pixel-leg baron-pixel-leg-delay absolute bottom-[8%] right-[34%] h-[15%] w-[12%]" />
+        <img src="/baron/pixel/right-arm.svg" alt="" decoding="async" className="baron-pixel-arm absolute left-[12%] top-[30%] h-[36%] w-[25%]" />
+        <img src="/baron/pixel/left-arm.svg" alt="" decoding="async" className="baron-pixel-wave absolute right-[24%] top-[59%] h-[23%] w-[14%]" />
+        <img src="/baron/pixel/torso.svg" alt="" decoding="async" className="absolute bottom-[19%] left-[36%] h-[27%] w-[30%]" />
+        <img src="/baron/pixel/antenna.svg" alt="" decoding="async" className="baron-pixel-antenna absolute left-1/2 top-[6%] h-[14%] w-[6%] -translate-x-1/2" />
+        <img src="/baron/pixel/ears.svg" alt="" decoding="async" className="absolute left-[24%] top-[30%] h-[14%] w-[53%]" />
         <PixelHead />
       </div>
-      <img src="/baron/pixel/shadow.svg" alt="" className="baron-pixel-shadow mt-1 h-5 w-2/3 opacity-80" />
+      <img src="/baron/pixel/shadow.svg" alt="" decoding="async" className="baron-pixel-shadow mt-1 h-5 w-2/3 opacity-80" />
     </>
   );
 

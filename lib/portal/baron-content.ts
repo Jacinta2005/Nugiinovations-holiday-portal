@@ -91,14 +91,29 @@ export const baronWords = [
   { id: "mouse", label: "Mouse", hint: "Helps you point" },
 ];
 
+/** Sticker book catalog — kids can unlock / add these icons. */
 export const baronStickers = [
-  { id: "star", label: "Sunny star", icon: "/baron/icons/star.svg", unlocked: true },
-  { id: "computer", label: "Friendly computer", icon: "/baron/devices/computer.svg", unlocked: true },
-  { id: "mouse", label: "Mouse friend", icon: "/baron/devices/mouse.svg", unlocked: true },
-  { id: "flower", label: "Garden flower", icon: "/baron/icons/flower.svg", unlocked: false },
-  { id: "chest", label: "Treasure chest", icon: "/baron/icons/chest.svg", unlocked: false },
-  { id: "map", label: "Adventure map", icon: "/baron/icons/map.svg", unlocked: false },
-];
+  { id: "computer", label: "Friendly computer", icon: "/baron/devices/computer.svg" },
+  { id: "star", label: "Sunny star", icon: "/baron/icons/star.svg" },
+  { id: "butterfly", label: "Butterfly", icon: "/baron/icons/butterfly.svg" },
+  { id: "hat", label: "Party hat", icon: "/baron/icons/hat.svg" },
+  { id: "trophy", label: "Trophy", icon: "/baron/icons/trophy.svg" },
+  { id: "leaf", label: "Leaf", icon: "/baron/icons/leaf.svg" },
+  { id: "flower", label: "Flower", icon: "/baron/icons/flower.svg" },
+  { id: "chest", label: "Treasure chest", icon: "/baron/icons/chest.svg" },
+  { id: "mouse", label: "Mouse", icon: "/baron/devices/mouse.svg" },
+  { id: "keyboard", label: "Keyboard", icon: "/baron/icons/keyboard.svg" },
+  { id: "map", label: "Map", icon: "/baron/icons/map.svg" },
+  { id: "pencil", label: "Pencil", icon: "/baron/icons/pencil.svg" },
+  { id: "book", label: "Book", icon: "/baron/icons/book.svg" },
+  { id: "sparkle", label: "Sparkle", icon: "/baron/icons/sparkle-burst.svg" },
+  { id: "pointer", label: "Pointer", icon: "/baron/icons/pointer.svg" },
+] as const;
+
+export type BaronStickerId = (typeof baronStickers)[number]["id"];
+
+export const getBaronSticker = (id: string) =>
+  baronStickers.find((sticker) => sticker.id === id) || baronStickers[1];
 
 export const baronMilestones = [
   { id: "hello", label: "Hello", state: "done" as BaronStageState },
@@ -111,14 +126,14 @@ export const baronMilestones = [
 export const baronPrintables = [
   {
     id: "colour-computer",
-    title: "Colour the computer",
+    title: "Draw a computer",
     blurb: "Print and colour Pixel’s computer",
     href: "/student/parent/print/colour-computer",
   },
   {
     id: "trace-mouse",
-    title: "Trace the mouse path",
-    blurb: "Trace the path from mouse to screen",
+    title: "Computer picture words",
+    blurb: "Print picture words to practise together",
     href: "/student/parent/print/trace-mouse",
   },
 ];

@@ -1,18 +1,14 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="128" height="180" viewBox="0 0 128 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Journey / Team flower / 1">
-<rect id="Stem" x="60" y="56" width="8" height="124" rx="4" fill="#263451"/>
-<g id="Leaf">
-<ellipse cx="90.8059" cy="117.201" rx="24" ry="12" transform="rotate(-24 90.8059 117.201)" fill="#BCEBD5"/>
-<mask id="stroke0_0_491" fill="white">
-<path d="M112.731 107.439C115.427 113.494 107.796 122.772 95.6868 128.163C83.5779 133.555 71.5765 133.017 68.8808 126.963C66.1852 120.908 73.8162 111.63 85.9251 106.238C98.034 100.847 110.035 101.385 112.731 107.439Z"/>
-</mask>
-<path d="M112.731 107.439C115.427 113.494 107.796 122.772 95.6868 128.163C83.5779 133.555 71.5765 133.017 68.8808 126.963C66.1852 120.908 73.8162 111.63 85.9251 106.238C98.034 100.847 110.035 101.385 112.731 107.439Z" stroke-width="4" stroke="#263451" mask="url(#stroke0_0_491)"/>
-</g>
-<circle id="Petal" cx="96" cy="52" r="23" fill="#FFD6C1" stroke-width="2" stroke="#263451"/>
-<circle id="Petal_2" cx="73.9079" cy="78.6241" r="23" fill="#FFD6C1" stroke-width="2" stroke="#263451"/>
-<circle id="Petal_3" cx="38.1354" cy="68.4868" r="23" fill="#FFD6C1" stroke-width="2" stroke="#263451"/>
-<circle id="Petal_4" cx="38.0756" cy="35.5853" r="23" fill="#FFD6C1" stroke-width="2" stroke="#263451"/>
-<circle id="Petal_5" cx="73.811" cy="25.3485" r="23" fill="#FFD6C1" stroke-width="2" stroke="#263451"/>
-<circle id="Flower center" cx="64" cy="52" r="19" fill="#FFDA78" stroke-width="2" stroke="#263451"/>
-</g>
+<svg width="128" height="272" viewBox="0 0 128 272" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="60" y="56" width="8" height="216" rx="4" fill="#263451"/>
+  <ellipse cx="90.8059" cy="209.201" rx="24" ry="12" transform="rotate(-24 90.8059 209.201)" fill="#BCEBD5"/>
+  <mask id="stroke0_16_67324" fill="white">
+    <path d="M112.731 199.439C115.427 205.494 107.796 214.772 95.6868 220.163C83.5779 225.555 71.5765 225.017 68.8808 218.963C66.1852 212.908 73.8162 203.63 85.9251 198.238C98.034 192.847 110.035 193.385 112.731 199.439Z"/>
+  </mask>
+  <path d="M112.731 199.439C115.427 205.494 107.796 214.772 95.6868 220.163C83.5779 225.555 71.5765 225.017 68.8808 218.963C66.1852 212.908 73.8162 203.63 85.9251 198.238C98.034 192.847 110.035 193.385 112.731 199.439Z" stroke-width="4" stroke="#263451" mask="url(#stroke0_16_67324)"/>
+  <circle cx="96" cy="52" r="23" fill="#FFD6C1" stroke-width="2" stroke="#263451"/>
+  <circle cx="73.9082" cy="78.624" r="23" fill="#FFD6C1" stroke-width="2" stroke="#263451"/>
+  <circle cx="38.1357" cy="68.4868" r="23" fill="#FFD6C1" stroke-width="2" stroke="#263451"/>
+  <circle cx="38.0752" cy="35.5853" r="23" fill="#FFD6C1" stroke-width="2" stroke="#263451"/>
+  <circle cx="73.8105" cy="25.3485" r="23" fill="#FFD6C1" stroke-width="2" stroke="#263451"/>
+  <circle cx="64" cy="52" r="19" fill="#FFDA78" stroke-width="2" stroke="#263451"/>
 </svg>

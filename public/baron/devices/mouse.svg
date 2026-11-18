@@ -1,13 +1,7 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Journey / Device illustration / 8">
-<g id="Mouse body">
-<ellipse cx="33.28" cy="30.72" rx="15.36" ry="23.04" fill="#FFD6C1"/>
-<mask id="stroke0_0_516" fill="white">
-<path d="M48.64 30.72C48.64 43.4446 41.7631 53.76 33.28 53.76C24.7969 53.76 17.92 43.4446 17.92 30.72C17.92 17.9954 24.7969 7.68 33.28 7.68C41.7631 7.68 48.64 17.9954 48.64 30.72Z"/>
-</mask>
-<ellipse cx="33.28" cy="30.72" rx="15.36" ry="23.04" stroke-width="6" stroke="#263451" mask="url(#stroke0_0_516)"/>
-</g>
-<rect id="Scroll" x="32" y="15.36" width="8" height="24" rx="4" fill="#263451"/>
-<rect id="Mouse seam" x="18.56" y="28.8" width="29.44" height="3" fill="#263451"/>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <path d="M30 34c0-12 8-20 18-20s18 8 18 20v28c0 12-8 20-18 20s-18-8-18-20V34Z" fill="#BCEBD5" stroke="#263451" stroke-width="3.5"/>
+  <path d="M30 46h36" stroke="#263451" stroke-width="3"/>
+  <path d="M48 26v20" stroke="#263451" stroke-width="3" stroke-linecap="round"/>
+  <rect x="44" y="30" width="8" height="12" rx="4" fill="#FFDA78" stroke="#263451" stroke-width="2.5"/>
+  <circle cx="48" cy="62" r="4" fill="#FFF4C8" stroke="#263451" stroke-width="2.5"/>
 </svg>

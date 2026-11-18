@@ -1,5 +1,6 @@
 /**
  * Baron playful audio — looping BGM + per-button SFX + celebration cheer.
+ * Kept lightweight: no eager preload of the full sound bank or music.
  */
 
 export type BaronSfx =
@@ -46,17 +47,17 @@ const SRC: Record<BaronSfx, string> = {
   map: "/baron/sounds/map.wav",
   trail: "/baron/sounds/trail.wav",
   garden: "/baron/sounds/garden.wav",
-  celebrate: "/baron/sounds/celebrate.wav",
+  celebrate: "/baron/sounds/celebrate.mp3",
 };
 
-/** Real crowd cheers first — instant HTMLAudio (no decode delay) so it hits with confetti. */
-const CELEBRATE_SOURCES = [
-  "/baron/sounds/cheer-applause.ogg",
-  "/baron/sounds/celebrate-crowd.ogg",
-  "/baron/sounds/celebrate.wav",
-];
+/** Single cheer source — avoid warming multiple large crowd files on every unlock. */
+const CELEBRATE_SRC = "/baron/sounds/cheer-applause.ogg";
 
-const MUSIC_SRC = "/baron/sounds/bg-music.wav";
+const MUSIC_SRC = "/baron/sounds/bg-music.mp3";
+
+/** Tiny core set only — rest loads on first play. */
+const CORE_SFX: BaronSfx[] = ["click-soft", "click-primary", "click-back", "success", "sparkle"];
+
 let cheerEl: HTMLAudioElement | null = null;
 
 export const baronButtonSounds = {
@@ -93,12 +94,10 @@ let musicWanted = false;
 const musicListeners = new Set<(playing: boolean) => void>();
 
 let audioCtx: AudioContext | null = null;
-const bufferCache = new Map<string, AudioBuffer>();
 let lastCelebrateAt = 0;
 
 export const setBaronAudioPrefs = (next: Partial<AudioPrefs>) => {
   prefs = { ...prefs, ...next };
-  // Only clear "wanted" when the user explicitly mutes music — never on volume/sfx sync
   if (next.musicMuted === true) {
     musicWanted = false;
   }
@@ -108,7 +107,6 @@ export const setBaronAudioPrefs = (next: Partial<AudioPrefs>) => {
 
 export const getBaronAudioPrefs = () => prefs;
 
-/** Speaker state — independent of game-SFX mute. */
 export const isBaronMusicWanted = () => musicWanted && !prefs.musicMuted;
 
 export const subscribeBaronMusic = (fn: (playing: boolean) => void) => {
@@ -138,7 +136,7 @@ const getAudio = (sfx: BaronSfx) => {
   let audio = cache.get(sfx);
   if (!audio) {
     audio = new Audio(SRC[sfx]);
-    audio.preload = "auto";
+    audio.preload = "none";
     cache.set(sfx, audio);
   }
   return audio;
@@ -149,7 +147,7 @@ const getMusic = () => {
   if (!musicEl) {
     musicEl = new Audio(MUSIC_SRC);
     musicEl.loop = true;
-    musicEl.preload = "auto";
+    musicEl.preload = "none";
     musicEl.volume = 0.28;
   }
   return musicEl;
@@ -161,7 +159,6 @@ const syncMusicPlayback = () => {
   const music = getMusic();
   if (!music) return;
   music.volume = Math.min(0.45, Math.max(0, (prefs.volume / 100) * 0.4));
-  // Music follows musicWanted / musicMuted only — game SFX mute must not kill BGM
   if (musicWanted && !prefs.musicMuted) {
     void music.play().then(notifyMusic).catch(() => notifyMusic());
   } else {
@@ -170,29 +167,11 @@ const syncMusicPlayback = () => {
   }
 };
 
-const loadBuffer = async (src: string) => {
-  const ctx = getCtx();
-  if (!ctx) return null;
-  const cached = bufferCache.get(src);
-  if (cached) return cached;
-  const res = await fetch(src);
-  if (!res.ok) throw new Error(`fetch ${src}`);
-  const raw = await res.arrayBuffer();
-  const buf = await ctx.decodeAudioData(raw.slice(0));
-  bufferCache.set(src, buf);
-  return buf;
-};
-
 const getCheerAudio = () => {
   if (typeof window === "undefined") return null;
   if (!cheerEl) {
-    cheerEl = new Audio(CELEBRATE_SOURCES[0]);
-    cheerEl.preload = "auto";
-    // Warm alternate sources so first celebration never waits on network
-    for (const src of CELEBRATE_SOURCES.slice(1)) {
-      const warm = new Audio(src);
-      warm.preload = "auto";
-    }
+    cheerEl = new Audio(CELEBRATE_SRC);
+    cheerEl.preload = "none";
   }
   return cheerEl;
 };
@@ -204,12 +183,11 @@ export const unlockBaronAudio = () => {
   if (ctx && ctx.state === "suspended") {
     void ctx.resume();
   }
-  // Warm TTS voices early so the first read-aloud isn't a robotic default
   void import("@/lib/portal/baron-speak").then(({ warmBaronVoices }) => warmBaronVoices());
   const flag = "__baronAudioUnlocked" as const;
   if ((window as unknown as Record<string, boolean>)[flag]) return;
   (window as unknown as Record<string, boolean>)[flag] = true;
-  // Warm HTML audio + cheer so celebration can start on the same frame as confetti
+  // Warm one tiny click only — do not download the whole sound bank
   const a = getAudio("click-soft");
   if (a) {
     a.volume = 0;
@@ -221,21 +199,6 @@ export const unlockBaronAudio = () => {
         a.volume = 1;
       })
       .catch(() => undefined);
-  }
-  const cheer = getCheerAudio();
-  if (cheer) {
-    cheer.volume = 0;
-    void cheer
-      .play()
-      .then(() => {
-        cheer.pause();
-        cheer.currentTime = 0;
-        cheer.volume = 1;
-      })
-      .catch(() => undefined);
-  }
-  for (const src of CELEBRATE_SOURCES) {
-    void loadBuffer(src).catch(() => undefined);
   }
 };
 
@@ -258,12 +221,9 @@ export const playBaronSfx = (sfx: BaronSfx, opts?: { force?: boolean }) => {
   }
 };
 
-/** Spoken “Yaaay!” via the shared playful voice helper. */
 const speakYaaay = (volume: number) => {
-  // Dynamic import-free call path: use speech here with cheer settings so audio stays sync
   if (!("speechSynthesis" in window)) return;
   try {
-    // Prefer the Baron speak helper when available (same playful voice ranking)
     void import("@/lib/portal/baron-speak").then(({ speakBaron }) => {
       speakBaron("Yaaay!", Math.round(volume * 100), { chime: false, style: "cheer" });
     });
@@ -272,10 +232,6 @@ const speakYaaay = (volume: number) => {
   }
 };
 
-/**
- * Yay cheer — starts on the same call stack as confetti (no await before play).
- * Real crowd cheer + spoken “Yaaay!”.
- */
 export const playBaronCelebrate = (opts?: { force?: boolean }) => {
   if (typeof window === "undefined") return;
   unlockBaronAudio();
@@ -287,7 +243,6 @@ export const playBaronCelebrate = (opts?: { force?: boolean }) => {
 
   const volume = Math.min(1, Math.max(0.75, prefs.volume / 100));
 
-  // Duck BGM briefly so the yaaay reads clearly with the confetti
   const music = getMusic();
   if (music && !music.paused) {
     const prev = music.volume;
@@ -299,10 +254,8 @@ export const playBaronCelebrate = (opts?: { force?: boolean }) => {
     }, 1600);
   }
 
-  // 1) Spoken yaaay — instant
   speakYaaay(volume);
 
-  // 2) Preloaded crowd cheer — start immediately (same frame as confetti)
   const cheer = getCheerAudio();
   if (cheer) {
     try {
@@ -310,54 +263,13 @@ export const playBaronCelebrate = (opts?: { force?: boolean }) => {
       cheer.currentTime = 0;
       cheer.volume = volume;
       void cheer.play().catch(() => {
-        // Fallback chain if primary source fails
-        void (async () => {
-          for (const src of CELEBRATE_SOURCES.slice(1)) {
-            try {
-              const audio = new Audio(src);
-              audio.volume = volume;
-              await audio.play();
-              return;
-            } catch {
-              /* next */
-            }
-          }
-        })();
+        const fallback = new Audio(SRC.celebrate);
+        fallback.volume = volume;
+        void fallback.play().catch(() => undefined);
       });
-      return;
     } catch {
-      /* fall through */
+      /* ignore */
     }
-  }
-
-  // 3) Decoded buffer if HTMLAudio path failed
-  const ctx = getCtx();
-  if (ctx) {
-    void (async () => {
-      if (ctx.state === "suspended") {
-        try {
-          await ctx.resume();
-        } catch {
-          /* ignore */
-        }
-      }
-      for (const src of CELEBRATE_SOURCES) {
-        try {
-          const buf = await loadBuffer(src);
-          if (!buf) continue;
-          const gain = ctx.createGain();
-          gain.gain.value = volume;
-          gain.connect(ctx.destination);
-          const source = ctx.createBufferSource();
-          source.buffer = buf;
-          source.connect(gain);
-          source.start(0);
-          return;
-        } catch {
-          /* next */
-        }
-      }
-    })();
   }
 };
 
@@ -377,7 +289,6 @@ export const stopBaronMusic = () => {
   notifyMusic();
 };
 
-/** Stop lingering crowd-cheer so it never bleeds into the next activity. */
 export const stopBaronCheer = () => {
   if (typeof window === "undefined") return;
   if (cheerEl) {
@@ -402,9 +313,11 @@ export const toggleBaronMusic = () => {
   return true;
 };
 
-export const preloadBaronSfx = (list: BaronSfx[] = Object.keys(SRC) as BaronSfx[]) => {
+/** Preload a small core set only — never the full bank or BGM. */
+export const preloadBaronSfx = (list: BaronSfx[] = CORE_SFX) => {
   if (typeof window === "undefined") return;
-  for (const sfx of list) getAudio(sfx);
-  getMusic();
-  void loadBuffer("/baron/sounds/celebrate.wav").catch(() => undefined);
+  for (const sfx of list) {
+    const audio = getAudio(sfx);
+    if (audio) audio.preload = "metadata";
+  }
 };

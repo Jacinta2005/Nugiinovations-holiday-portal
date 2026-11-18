@@ -96,7 +96,7 @@ export const BaronHomeView = ({ child }: { child: BaronChild }) => {
             playBaronSfx("garden");
           }}
         >
-          <img src="/baron/icons/flower.svg" alt="" className="h-[140px] w-[100px] object-contain" />
+          <img src="/baron/icons/flower.svg" alt="" className="h-[160px] w-auto object-contain" />
           <span className="baron-display text-lg font-semibold">Garden</span>
           <span className="text-sm font-black">
             {Math.min(

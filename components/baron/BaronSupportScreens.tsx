@@ -453,7 +453,7 @@ export const BaronBreakView = () => {
           {(phase === "cheer" || allDone) && (
             <ConfettiBurst
               active
-              count={phase === "cheer" ? 100 : 160}
+              count={phase === "cheer" ? 40 : 56}
               replayKey={cheerKey}
               // Stretch owns celebrate SFX itself — keep confetti quiet so crowd cheer never stacks
               withCheer={false}

@@ -4,8 +4,16 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useBaronLearning } from "@/components/baron/BaronLearningState";
-import { BaronPrimaryButton, BaronSecondaryButton, BaronSpeakerButton } from "@/components/baron/BaronControls";
+import {
+  BaronPrimaryButton,
+  BaronSecondaryButton,
+  BaronSpeakerButton,
+  BaronTaskNarrator,
+} from "@/components/baron/BaronControls";
 import { Pixel } from "@/components/baron/Pixel";
+import { FunComputer } from "@/components/baron/FunComputer";
+import { playBaronSfx, unlockBaronAudio } from "@/lib/portal/baron-audio";
+import { speakBaron } from "@/lib/portal/baron-speak";
 import { stagePath } from "@/lib/portal/baron-content";
 import { cn } from "@/lib/utils";
 
@@ -82,110 +90,184 @@ export const MouseMeadowScreen = () => {
   );
 };
 
+const KEYBOARD_FIND_CHOICES = [
+  { id: "mouse", label: "Mouse", icon: "/baron/devices/mouse.svg", correct: false, fun: false },
+  { id: "computer", label: "Computer", icon: "/baron/devices/computer.svg", correct: false, fun: true },
+  { id: "keyboard", label: "Keyboard", icon: "/baron/icons/keyboard.svg", correct: true, fun: false },
+  { id: "book", label: "Book", icon: "/baron/icons/book.svg", correct: false, fun: false },
+] as const;
+
 export const KeyboardCoveScreen = () => {
   const router = useRouter();
   const { progress, completeStage, setKeyboardCoveStep, advanceAdventure } = useBaronLearning();
-  const step = progress.keyboardCoveStep;
-  const [pressedSpace, setPressedSpace] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<"idle" | "success" | "retry">("idle");
+  const [passed, setPassed] = useState(false);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.code === "Space") {
-        e.preventDefault();
-        setPressedSpace(true);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+    if (progress.keyboardCoveStep < 2) setKeyboardCoveStep(2);
+  }, [progress.keyboardCoveStep, setKeyboardCoveStep]);
 
-  useEffect(() => {
-    if (step < 3) setKeyboardCoveStep(3);
-  }, [setKeyboardCoveStep, step]);
+  // Design shows 2 of 4 stars lit at the start of this find step
+  const litStars = passed ? 3 : 2;
+  const prompt = "Find the keyboard. Take a look, then choose the keyboard.";
 
-  const onNext = () => {
-    if (!pressedSpace) return;
-    completeStage("draw-computer", { stars: 1, word: "type", creation: "Keyboard rainbow", hat: "party" });
-    advanceAdventure(10);
-    router.push("/student/adventure");
+  const onChoose = () => {
+    if (!selectedId || passed) return;
+    unlockBaronAudio();
+    const choice = KEYBOARD_FIND_CHOICES.find((c) => c.id === selectedId);
+    if (!choice) return;
+
+    if (!choice.correct) {
+      playBaronSfx("error-soft");
+      setFeedback("retry");
+      speakBaron("Try again. Take a look.", progress.settings.volume, { chime: false, style: "task" });
+      return;
+    }
+
+    playBaronSfx("success");
+    setFeedback("success");
+    setPassed(true);
+    setKeyboardCoveStep(3);
+    completeStage("draw-computer", { stars: 1, word: "type", creation: "Find the keyboard", hat: "party" });
+    speakBaron("You did it! That is the keyboard.", progress.settings.volume, { chime: false, style: "cheer" });
   };
 
-  const rows = [
-    ["Q", "W", "E", "R", "T", "Y"],
-    ["A", "S", "D", "F", "G", "H"],
-    ["Z", "X", "C", "V", "B", "N"],
-  ];
-
   return (
-    <PracticeChrome
-      title="Keyboard cove"
-      stars={progress.stars}
-      trail={[
-        { label: "Mouse meadow", state: "done" },
-        { label: "Keyboard cove", state: "current" },
-        { label: "Safety garden", state: "locked" },
-      ]}
-      stepLabel="3 of 4"
-      backHref={stagePath("play")}
-      nextDisabled={!pressedSpace}
-      onNext={onNext}
-      nextLabel="Next"
-      grownUps
-    >
-      <div className="mb-4 flex gap-2">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className={cn("h-2 flex-1 rounded-full", i < 3 ? "bg-[var(--baron-midnight)]" : "bg-[var(--baron-pebble)]")} />
+    <div className="relative z-10 flex flex-1 flex-col">
+      {/* Header */}
+      <div className="relative flex h-[56px] w-full shrink-0 items-center">
+        <BaronSecondaryButton href="/student/activities/mouse-meadow" className="relative z-10 w-[112px]">
+          Back
+        </BaronSecondaryButton>
+        <h1 className="pointer-events-none absolute inset-x-0 text-center baron-display text-2xl font-semibold text-[var(--baron-midnight)] md:text-[28px]">
+          Find the keyboard
+        </h1>
+        <div className="relative z-10 ml-auto">
+          <BaronSpeakerButton />
+        </div>
+        <BaronTaskNarrator text={prompt} onceKey="find-the-keyboard" />
+      </div>
+
+      {/* Star progress — 4 slots */}
+      <div className="flex justify-center gap-2 py-2 md:gap-3 md:py-3">
+        {[0, 1, 2, 3].map((i) => (
+          <div
+            key={i}
+            className="flex size-11 items-center justify-center rounded-[14px] border-2 border-[var(--baron-pebble)] bg-white shadow-[0_3px_0_0_rgba(38,52,81,0.06)] md:size-12 md:rounded-[16px]"
+          >
+            <img
+              src="/baron/icons/star.svg"
+              alt=""
+              className={cn("size-6 md:size-7", i < litStars ? "opacity-100" : "opacity-30")}
+            />
+          </div>
         ))}
       </div>
-      <h2 className="baron-display text-center text-[24px] font-semibold">Find the space bar.</h2>
-      <p className="mb-4 text-center font-extrabold">It makes a gap between words.</p>
-      <div className="flex w-full max-w-4xl flex-col gap-4 lg:flex-row">
-        <div className="flex-1 rounded-[28px] border-2 border-[var(--baron-midnight)] bg-white p-4">
-          <p className="mb-4 rounded-[16px] bg-[var(--baron-paper)] px-4 py-3 text-center text-base font-black">
-            Hi {pressedSpace ? " " : "·"} Pixel!
-          </p>
-          <div className="space-y-2">
-            {rows.map((row) => (
-              <div key={row.join("-")} className="flex justify-center gap-1.5">
-                {row.map((key) => (
-                  <span
-                    key={key}
-                    className="flex size-10 items-center justify-center rounded-xl border-2 border-[var(--baron-pebble)] bg-white text-sm font-black md:size-12"
-                  >
-                    {key}
-                  </span>
-                ))}
-              </div>
-            ))}
-            <div className="flex justify-center pt-1">
+
+      {/* Choices */}
+      <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center gap-6 py-2 md:gap-8">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:gap-4">
+          {KEYBOARD_FIND_CHOICES.map((choice) => {
+            const selected = selectedId === choice.id;
+            const wrong = feedback === "retry" && selected;
+            const correct = feedback === "success" && selected;
+            return (
               <button
+                key={choice.id}
                 type="button"
-                onClick={() => setPressedSpace(true)}
+                disabled={passed}
+                onClick={() => {
+                  if (passed) return;
+                  unlockBaronAudio();
+                  playBaronSfx("pop");
+                  setSelectedId(choice.id);
+                  setFeedback("idle");
+                }}
                 className={cn(
-                  "flex h-12 w-[70%] max-w-md items-center justify-center rounded-2xl border-2 border-[var(--baron-midnight)] font-black shadow-[0_4px_0_0_var(--baron-shadow)]",
-                  pressedSpace ? "bg-[var(--baron-mint)]" : "bg-[var(--baron-blueberry)]",
+                  "baron-interactive flex aspect-square items-center justify-center rounded-[28px] border-[3px] border-[var(--baron-midnight)] bg-white p-3 shadow-[0_5px_0_0_var(--baron-shadow)] md:rounded-[32px] md:p-4",
+                  selected && !wrong && !correct && "bg-[var(--baron-blueberry)]/50",
+                  correct && "bg-[var(--baron-sunshine)]",
+                  wrong && "bg-[var(--baron-peach)]",
                 )}
+                aria-label={choice.label}
+                aria-pressed={selected}
               >
-                {pressedSpace ? "✓ Space" : "Space"}
+                {choice.fun ? (
+                  <FunComputer size="sm" interactive={false} />
+                ) : (
+                  <img src={choice.icon} alt="" className="size-[70%] max-h-24 object-contain" />
+                )}
               </button>
+            );
+          })}
+        </div>
+
+        {/* Pixel + hint */}
+        <div className="flex items-end justify-center gap-3 md:gap-4">
+          <div className="relative">
+            <span
+              className="baron-display absolute -right-1 top-0 text-2xl font-semibold text-[var(--baron-midnight)] md:text-3xl"
+              aria-hidden
+            >
+              ?
+            </span>
+            <Pixel size="md" interactive={false} className="!h-[140px] !w-[148px] md:!h-[168px] md:!w-[178px]" />
+          </div>
+          <p className="baron-display mb-8 text-xl font-semibold text-[var(--baron-midnight)] md:mb-10 md:text-2xl">
+            Take a look
+          </p>
+        </div>
+
+        {feedback === "success" ? (
+          <div className="mx-auto flex min-h-[56px] w-full max-w-md items-center gap-3 rounded-[22px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-mint)] px-4 py-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white">
+              <img src="/baron/icons/sparkle-burst.svg" alt="" className="size-5" />
+            </span>
+            <div className="leading-tight">
+              <p className="baron-display text-lg font-semibold">You did it!</p>
+              <p className="text-sm font-extrabold text-[var(--baron-midnight)]/80">Keyboard!</p>
             </div>
           </div>
-          <p className="mt-3 text-center text-sm font-bold text-[#788295]">Tap it or press it on your keyboard.</p>
-        </div>
-        {pressedSpace ? (
-          <div className="flex w-full flex-col items-center justify-center gap-3 rounded-[28px] bg-[var(--baron-sunshine)] p-5 lg:w-56">
-            <Pixel size="sm" />
-            <p className="baron-display text-center text-2xl font-semibold">Space superstar!</p>
-            <span className="rounded-full bg-white px-3 py-1 font-black">+1 discovery</span>
+        ) : null}
+
+        {feedback === "retry" ? (
+          <div className="mx-auto flex min-h-[56px] w-full max-w-md items-center gap-3 rounded-[22px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-peach)] px-4 py-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white">
+              <img src="/baron/icons/refresh.svg" alt="" className="size-5" />
+            </span>
+            <div className="leading-tight">
+              <p className="baron-display text-lg font-semibold">Try again</p>
+              <p className="text-sm font-extrabold text-[var(--baron-midnight)]/80">Take a look</p>
+            </div>
           </div>
         ) : null}
       </div>
-      {pressedSpace ? (
-        <div className="mt-4 w-full max-w-4xl rounded-[20px] bg-[var(--baron-mint)] px-4 py-3 text-center font-black">
-          You did it! A space makes room between words.
-        </div>
-      ) : null}
-    </PracticeChrome>
+
+      <div className="flex shrink-0 justify-center gap-3 pb-3">
+        {passed ? (
+          <BaronPrimaryButton
+            className="h-[56px] w-[min(100%,320px)] text-lg md:w-[336px]"
+            onClick={() => {
+              unlockBaronAudio();
+              playBaronSfx("click-primary");
+              advanceAdventure(10);
+              router.push("/student/activities/safety-garden");
+            }}
+          >
+            Next
+          </BaronPrimaryButton>
+        ) : (
+          <BaronPrimaryButton
+            className="h-[56px] w-[min(100%,320px)] text-lg md:w-[336px]"
+            disabled={!selectedId}
+            onClick={onChoose}
+          >
+            Choose
+          </BaronPrimaryButton>
+        )}
+      </div>
+    </div>
   );
 };
 

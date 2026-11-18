@@ -43,6 +43,8 @@ export type BaronChildProgress = {
   /** Highest island finished on Our island adventure (0 = none yet). */
   adventureIsland: number;
   unlockedStickers: string[];
+  /** Stickers the child removed from the book (blocks stage auto-unlocks). */
+  removedStickers: string[];
   unlockedHats: string[];
   equippedHat: string | null;
   quizScore: { correct: number; total: number } | null;
@@ -73,7 +75,8 @@ const defaultProgress = (): BaronChildProgress => ({
   stars: 0,
   completedStages: [],
   adventureIsland: 0,
-  unlockedStickers: ["star"],
+  unlockedStickers: ["computer", "star", "butterfly"],
+  removedStickers: [],
   unlockedHats: [],
   equippedHat: null,
   quizScore: null,
@@ -126,6 +129,9 @@ type BaronLearningContextValue = {
   addTeamPetal: () => void;
   equipHat: (hatId: string | null) => void;
   learnWord: (wordId: string) => void;
+  addCreation: (title: string) => void;
+  addSticker: (stickerId: string) => void;
+  removeSticker: (stickerId: string) => void;
   setMouseMeadowStep: (step: number) => void;
   setKeyboardCoveStep: (step: number) => void;
   resetLesson: () => void;
@@ -169,7 +175,10 @@ export const BaronLearningProvider = ({
             // Don't restore a sticky muted speaker from an old session
             musicMuted: false,
           },
-          unlockedStickers: parsed.unlockedStickers || ["star"],
+          unlockedStickers: parsed.unlockedStickers?.length
+            ? parsed.unlockedStickers
+            : ["computer", "star", "butterfly"],
+          removedStickers: parsed.removedStickers || [],
           unlockedHats: parsed.unlockedHats || [],
           completedStages: parsed.completedStages || [],
           adventureIsland: deriveAdventureIsland(parsed),
@@ -376,6 +385,49 @@ export const BaronLearningProvider = ({
     );
   };
 
+  const addCreation = (title: string) => {
+    const label = title.trim();
+    if (!label) return;
+    setProgress((current) => {
+      if (current.creations.includes(label)) return current;
+      return {
+        ...current,
+        creations: [...current.creations, label],
+        stars: current.stars + 1,
+        adventureIsland: Math.max(current.adventureIsland, 13),
+      };
+    });
+  };
+
+  const addSticker = (stickerId: string) => {
+    const id = stickerId.trim();
+    if (!id) return;
+    setProgress((current) => {
+      const unlockedStickers = current.unlockedStickers.includes(id)
+        ? current.unlockedStickers
+        : [...current.unlockedStickers, id];
+      return {
+        ...current,
+        unlockedStickers,
+        removedStickers: current.removedStickers.filter((sticker) => sticker !== id),
+        stars: current.unlockedStickers.includes(id) ? current.stars : current.stars + 1,
+        adventureIsland: Math.max(current.adventureIsland, 14),
+      };
+    });
+  };
+
+  const removeSticker = (stickerId: string) => {
+    const id = stickerId.trim();
+    if (!id) return;
+    setProgress((current) => ({
+      ...current,
+      unlockedStickers: current.unlockedStickers.filter((sticker) => sticker !== id),
+      removedStickers: current.removedStickers.includes(id)
+        ? current.removedStickers
+        : [...current.removedStickers, id],
+    }));
+  };
+
   const setMouseMeadowStep = (step: number) => {
     setProgress((current) => ({ ...current, mouseMeadowStep: step }));
   };
@@ -406,6 +458,9 @@ export const BaronLearningProvider = ({
     addTeamPetal,
     equipHat,
     learnWord,
+    addCreation,
+    addSticker,
+    removeSticker,
     setMouseMeadowStep,
     setKeyboardCoveStep,
     resetLesson,

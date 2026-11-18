@@ -15,23 +15,20 @@ type Particle = {
   rot: number;
   vr: number;
   life: number;
-  shape: 0 | 1 | 2;
 };
 
-const COLORS = ["#FFDA78", "#B6C5FF", "#BCEBD5", "#FFD6C1", "#FF8FAB", "#7CFFCB", "#FFFFFF", "#FF6B6B", "#4ECDC4", "#FF9F43"];
+const COLORS = ["#FFDA78", "#B6C5FF", "#BCEBD5", "#FFD6C1", "#FF8FAB", "#FFFFFF"];
 
-/** Full-screen canvas confetti that sprays outward then falls — cheer plays with the burst. */
+/** Lightweight confetti — fewer particles, shorter life, simple rects only. */
 export const ConfettiBurst = ({
   active = true,
-  count = 160,
+  count = 56,
   replayKey = 0,
   withCheer = true,
 }: {
   active?: boolean;
   count?: number;
-  /** Change to restart the burst. */
   replayKey?: number;
-  /** Set false for quiet confetti (no crowd cheer / Yaaay). */
   withCheer?: boolean;
   className?: string;
 }) => {
@@ -46,63 +43,51 @@ export const ConfettiBurst = ({
     if (!active || !mounted) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
-    // Cheer + confetti start together (optional — stretch uses quiet bursts mid-session)
     if (withCheer) void playBaronCelebrate({ force: true });
 
     const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      canvas.style.width = `${window.innerWidth}px`;
+      canvas.style.height = `${window.innerHeight}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
     window.addEventListener("resize", resize);
 
-    const cx = canvas.width * 0.5;
-    const cy = canvas.height * 0.36;
-    const particles: Particle[] = Array.from({ length: count }, (_, i) => {
-      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.45;
-      const speed = 10 + Math.random() * 20;
-      const fromTop = i % 5 === 0;
-      const fromSide = i % 7 === 0;
+    const cx = window.innerWidth * 0.5;
+    const cy = window.innerHeight * 0.36;
+    const n = Math.min(count, 72);
+    const particles: Particle[] = Array.from({ length: n }, (_, i) => {
+      const angle = (Math.PI * 2 * i) / n + Math.random() * 0.4;
+      const speed = 8 + Math.random() * 14;
       return {
-        x: fromTop
-          ? Math.random() * canvas.width
-          : fromSide
-            ? i % 2
-              ? 0
-              : canvas.width
-            : cx + (Math.random() - 0.5) * 90,
-        y: fromTop ? -24 : fromSide ? Math.random() * canvas.height * 0.55 : cy,
-        vx: fromTop
-          ? (Math.random() - 0.5) * 7
-          : fromSide
-            ? (i % 2 ? -1 : 1) * (8 + Math.random() * 12)
-            : Math.cos(angle) * speed,
-        vy: fromTop
-          ? 3 + Math.random() * 7
-          : fromSide
-            ? (Math.random() - 0.35) * 10
-            : Math.sin(angle) * speed - 8,
-        w: 7 + Math.random() * 11,
-        h: 9 + Math.random() * 15,
+        x: cx + (Math.random() - 0.5) * 80,
+        y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 6,
+        w: 6 + Math.random() * 8,
+        h: 8 + Math.random() * 10,
         color: COLORS[i % COLORS.length],
         rot: Math.random() * Math.PI,
-        vr: (Math.random() - 0.5) * 0.4,
+        vr: (Math.random() - 0.5) * 0.3,
         life: 1,
-        shape: (i % 3) as 0 | 1 | 2,
       };
     });
 
     let frame = 0;
     let raf = 0;
-    const gravity = 0.32;
-    const drag = 0.991;
+    const gravity = 0.34;
+    const drag = 0.99;
+    const maxFrames = 180;
 
     const tick = () => {
       frame += 1;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       let alive = 0;
       for (const p of particles) {
         p.vx *= drag;
@@ -110,26 +95,18 @@ export const ConfettiBurst = ({
         p.x += p.vx;
         p.y += p.vy;
         p.rot += p.vr;
-        if (p.y > canvas.height + 50) p.life = 0;
+        if (p.y > window.innerHeight + 40) p.life = 0;
         if (p.life <= 0) continue;
         alive += 1;
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rot);
         ctx.fillStyle = p.color;
-        ctx.globalAlpha = Math.max(0, Math.min(1, 1.25 - p.y / canvas.height));
-        if (p.shape === 1) {
-          ctx.beginPath();
-          ctx.arc(0, 0, p.w * 0.45, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (p.shape === 2) {
-          ctx.fillRect(-p.w * 0.2, -p.h * 0.7, p.w * 0.4, p.h * 1.4);
-        } else {
-          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-        }
+        ctx.globalAlpha = Math.max(0, 1.1 - p.y / window.innerHeight);
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
         ctx.restore();
       }
-      if (alive > 0 && frame < 420) {
+      if (alive > 0 && frame < maxFrames) {
         raf = window.requestAnimationFrame(tick);
       }
     };
@@ -138,7 +115,7 @@ export const ConfettiBurst = ({
     return () => {
       window.cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     };
   }, [active, count, mounted, replayKey, withCheer]);
 

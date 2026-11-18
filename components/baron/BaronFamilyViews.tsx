@@ -1,90 +1,224 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState, useTransition } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { selectBaronChild, signOut } from "@/lib/portal/actions";
+import { clearBaronChild, selectBaronChild, signOut } from "@/lib/portal/actions";
 import { avatarChoices, colourChoices, stagePath } from "@/lib/portal/baron-curriculum";
 import { useBaronFamily } from "@/components/baron/BaronFamilyState";
 import { useBaronLearning } from "@/components/baron/BaronLearningState";
 import { BaronPageHeader, BaronPrimaryButton, BaronSecondaryButton, BaronSpeakerButton } from "@/components/baron/BaronControls";
 import { Pixel } from "@/components/baron/Pixel";
-import { Logo } from "@/components/portal/Logo";
 import { playBaronSfx, unlockBaronAudio } from "@/lib/portal/baron-audio";
 import { cn } from "@/lib/utils";
 
 export const WhoPlayingView = () => {
-  const { children } = useBaronFamily();
+  const { children, removeChild } = useBaronFamily();
   const [selected, setSelected] = useState(children[0]?.id || "maya");
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const [pending, startTransition] = useTransition();
+  const selectedChild = children.find((child) => child.id === selected) || children[0];
+
+  useEffect(() => {
+    if (!children.some((child) => child.id === selected) && children[0]) {
+      setSelected(children[0].id);
+    }
+  }, [children, selected]);
+
+  const onRemove = () => {
+    if (!selectedChild) return;
+    if (children.length <= 1) {
+      setConfirmRemove(false);
+      return;
+    }
+    unlockBaronAudio();
+    playBaronSfx("click-soft");
+    const next = removeChild(selectedChild.id);
+    setConfirmRemove(false);
+    if (next) setSelected(next.id);
+    startTransition(async () => {
+      await clearBaronChild();
+    });
+  };
 
   return (
-    <div className="flex flex-1 flex-col gap-6">
-      <div className="relative z-10">
-        <Logo className="h-10" />
-      </div>
-      <div className="relative z-10 flex h-[56px] w-full items-center gap-2 md:gap-4">
-        <form action={signOut}>
+    <div className="relative z-10 flex flex-1 flex-col">
+      {/* Header — Back | centered title | speaker */}
+      <div className="relative flex h-[56px] w-full items-center">
+        <form action={signOut} className="relative z-10">
           <BaronSecondaryButton type="submit" className="w-[112px]">
             Back
           </BaronSecondaryButton>
         </form>
-        <h1 className="baron-display min-w-0 flex-1 text-xl font-semibold md:text-[24px]">Who&apos;s playing?</h1>
-        <BaronSpeakerButton text="Who's playing? Pick your explorer." />
+        <h1 className="pointer-events-none absolute inset-x-0 text-center baron-display text-2xl font-semibold text-[var(--baron-midnight)] md:text-[28px]">
+          Who&apos;s playing?
+        </h1>
+        <div className="relative z-10 ml-auto">
+          <BaronSpeakerButton text="Who's playing? Pick your explorer. Grown-ups can edit or remove a child." />
+        </div>
       </div>
-      <div className="relative z-10 flex flex-1 flex-col gap-6">
-        <div className="flex flex-wrap items-center justify-center gap-6 md:gap-10">
-          {children.map((child) => (
-            <button
-              key={child.id}
-              type="button"
-              onClick={() => {
-                unlockBaronAudio();
-                playBaronSfx("pop");
-                setSelected(child.id);
-              }}
-              className={cn(
-                "baron-interactive flex h-[288px] w-[224px] flex-col items-center justify-center rounded-[36px] border-2 border-[var(--baron-midnight)]",
-                selected === child.id ? "border-4 bg-[var(--baron-sunshine)]" : "bg-[var(--baron-mint)]",
-              )}
-              style={selected !== child.id ? { backgroundColor: child.colour } : undefined}
-            >
-              <img src={child.avatar} alt="" className="size-40 object-contain" />
-              <span className="baron-display mt-2 text-xl font-semibold">{child.name}</span>
-            </button>
-          ))}
+
+      {/* Profile cards */}
+      <div className="flex flex-1 flex-col items-center justify-center gap-6 py-4 md:gap-8">
+        <div className="flex w-full max-w-4xl flex-wrap items-stretch justify-center gap-4 md:gap-6">
+          {children.map((child) => {
+            const isSelected = selected === child.id;
+            return (
+              <button
+                key={child.id}
+                type="button"
+                onClick={() => {
+                  unlockBaronAudio();
+                  playBaronSfx("pop");
+                  setSelected(child.id);
+                  setConfirmRemove(false);
+                }}
+                className={cn(
+                  "baron-interactive flex h-[248px] w-[168px] flex-col items-center justify-center gap-4 rounded-[32px] border-[3px] border-[var(--baron-midnight)] px-4 py-5 shadow-[0_5px_0_0_var(--baron-shadow)] md:h-[280px] md:w-[196px] md:rounded-[36px]",
+                  isSelected ? "bg-[var(--baron-sunshine)]" : "bg-[var(--baron-mint)]",
+                )}
+                style={!isSelected && child.colour ? { backgroundColor: child.colour } : undefined}
+                aria-pressed={isSelected}
+                aria-label={child.name}
+              >
+                <div className="relative">
+                  <div
+                    className={cn(
+                      "flex size-[112px] items-center justify-center overflow-hidden rounded-[28px] border-[3px] border-[var(--baron-midnight)] bg-white md:size-[128px]",
+                      isSelected && "border-[3px]",
+                    )}
+                  >
+                    <img src={child.avatar} alt="" className="size-[88%] object-contain" />
+                  </div>
+                  {isSelected ? (
+                    <span className="absolute -bottom-1.5 -right-1.5 flex size-9 items-center justify-center rounded-full border-[2.5px] border-[var(--baron-midnight)] bg-[#64A98C] md:size-10">
+                      <svg viewBox="0 0 24 24" className="size-5" fill="none" aria-hidden>
+                        <path
+                          d="M5 12.5 L10 17.5 L19 7"
+                          stroke="white"
+                          strokeWidth="2.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </span>
+                  ) : null}
+                </div>
+                <span className="baron-display text-xl font-semibold text-[var(--baron-midnight)] md:text-2xl">
+                  {child.name}
+                </span>
+              </button>
+            );
+          })}
+
           <Link
             href="/student/add-child"
-            className="baron-interactive flex h-[208px] w-[160px] flex-col items-center justify-center gap-6 rounded-[36px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-peach)]"
+            className="baron-interactive flex h-[248px] w-[168px] flex-col items-center justify-center gap-4 rounded-[32px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-peach)] px-4 py-5 shadow-[0_5px_0_0_var(--baron-shadow)] md:h-[280px] md:w-[196px] md:rounded-[36px]"
             onClick={() => {
               unlockBaronAudio();
               playBaronSfx("click-select");
             }}
+            aria-label="Add a child"
           >
-            <img src="/baron/icons/add.svg" alt="" className="size-16" />
-            <span className="baron-display text-xl font-semibold">Add</span>
+            <img src="/baron/icons/add.svg" alt="" className="size-16 md:size-20" />
+            <span className="baron-display text-xl font-semibold text-[var(--baron-midnight)] md:text-2xl">Add</span>
           </Link>
         </div>
-        <div className="mt-auto flex items-end justify-between gap-4">
-          <Pixel size="md" />
-          <Link href="/student/parent" className="baron-interactive mb-2 flex h-[72px] w-[160px] items-center justify-center gap-4 rounded-[20px] bg-[var(--baron-paper)]">
-            <img src="/baron/icons/grown-ups.svg" alt="" className="size-8" />
-            <span className="text-sm font-black">Grown-ups</span>
-          </Link>
-        </div>
+
+        {selectedChild ? (
+          <div className="flex flex-col items-center gap-3">
+            {confirmRemove ? (
+              <>
+                <p className="text-center text-sm font-bold text-[var(--baron-midnight)]">
+                  {children.length <= 1
+                    ? "Keep at least one explorer."
+                    : `Remove ${selectedChild.name}?`}
+                </p>
+                <div className="flex items-center justify-center gap-3">
+                  {children.length > 1 ? (
+                    <button
+                      type="button"
+                      className="baron-btn-primary !h-12 min-w-[148px] px-5 text-sm"
+                      onClick={onRemove}
+                    >
+                      Yes, remove
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    className="baron-btn-secondary !h-12 min-w-[120px] px-5 text-sm"
+                    onClick={() => {
+                      unlockBaronAudio();
+                      playBaronSfx("click-soft");
+                      setConfirmRemove(false);
+                    }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="flex items-center justify-center gap-3">
+                <Link
+                  href={`/student/add-child?edit=${selectedChild.id}`}
+                  className="baron-btn-secondary inline-flex !h-12 items-center justify-center px-5 text-sm font-black"
+                  onClick={() => {
+                    unlockBaronAudio();
+                    playBaronSfx("click-soft");
+                  }}
+                >
+                  Edit {selectedChild.name}
+                </Link>
+                <button
+                  type="button"
+                  className="baron-btn-secondary !h-12 px-5 text-sm"
+                  onClick={() => {
+                    unlockBaronAudio();
+                    playBaronSfx("click-soft");
+                    setConfirmRemove(true);
+                  }}
+                >
+                  Remove
+                </button>
+              </div>
+            )}
+          </div>
+        ) : null}
       </div>
-      <div className="relative z-10 flex justify-center pb-2">
-        <BaronPrimaryButton
-          className="w-[336px] max-w-full"
-          disabled={pending || !selected}
-          onClick={() =>
-            startTransition(async () => {
-              await selectBaronChild(selected);
-            })
-          }
+
+      {/* Footer — Pixel · Let's play · Grown-ups */}
+      <div className="relative flex min-h-[120px] items-end justify-between gap-3 pb-1 md:min-h-[140px]">
+        <div className="mb-1 shrink-0">
+          <Pixel size="md" className="!h-[150px] !w-[160px] md:!h-[176px] md:!w-[186px]" />
+        </div>
+
+        <div className="absolute inset-x-0 bottom-2 flex justify-center pointer-events-none">
+          <div className="pointer-events-auto">
+            <BaronPrimaryButton
+              className="h-[56px] w-[min(100%,320px)] text-lg md:w-[336px]"
+              disabled={pending || !selected}
+              onClick={() =>
+                startTransition(async () => {
+                  await selectBaronChild(selected);
+                })
+              }
+            >
+              {pending ? "Loading…" : "Let's play"}
+            </BaronPrimaryButton>
+          </div>
+        </div>
+
+        <Link
+          href="/student/parent"
+          className="baron-interactive relative z-10 mb-3 flex h-[56px] shrink-0 items-center justify-center gap-3 rounded-[18px] border-2 border-[var(--baron-pebble)] bg-white px-4 shadow-[0_5px_0_0_rgba(38,52,81,0.08)] md:h-[64px] md:gap-4 md:px-5"
+          onClick={() => {
+            unlockBaronAudio();
+            playBaronSfx("click-soft");
+          }}
         >
-          {pending ? "Loading…" : "Let's play"}
-        </BaronPrimaryButton>
+          <img src="/baron/icons/grown-ups.svg" alt="" className="size-7 md:size-8" />
+          <span className="text-sm font-black text-[var(--baron-midnight)] md:text-base">Grown-ups</span>
+        </Link>
       </div>
     </div>
   );
@@ -92,33 +226,66 @@ export const WhoPlayingView = () => {
 
 export const AddChildView = () => {
   const router = useRouter();
-  const { addChild } = useBaronFamily();
-  const [name, setName] = useState("Maya");
-  const [avatarId, setAvatarId] = useState(avatarChoices[0].id);
-  const [colourId, setColourId] = useState(colourChoices[0].id);
+  const searchParams = useSearchParams();
+  const editId = searchParams.get("edit");
+  const { children, addChild, updateChild } = useBaronFamily();
+  const editing = children.find((child) => child.id === editId) || null;
+
+  const initialAvatar =
+    avatarChoices.find((choice) => choice.src === editing?.avatar)?.id || avatarChoices[0].id;
+  const initialColour =
+    colourChoices.find((choice) => choice.hex.toLowerCase() === editing?.colour?.toLowerCase())?.id ||
+    colourChoices[0].id;
+
+  const [name, setName] = useState(editing?.name || "Maya");
+  const [avatarId, setAvatarId] = useState(initialAvatar);
+  const [colourId, setColourId] = useState(initialColour);
+
+  useEffect(() => {
+    if (!editing) return;
+    setName(editing.name);
+    setAvatarId(avatarChoices.find((choice) => choice.src === editing.avatar)?.id || avatarChoices[0].id);
+    setColourId(
+      colourChoices.find((choice) => choice.hex.toLowerCase() === editing.colour?.toLowerCase())?.id ||
+        colourChoices[0].id,
+    );
+  }, [editing]);
+
   const avatar = avatarChoices.find((a) => a.id === avatarId) || avatarChoices[0];
   const colour = colourChoices.find((c) => c.id === colourId) || colourChoices[0];
   const canSave = name.trim().length >= 2;
 
   const save = () => {
     if (!canSave) return;
-    const id = `child-${Date.now()}`;
-    addChild({
-      id,
-      name: name.trim(),
-      avatar: avatar.src,
-      colour: colour.hex,
-      stars: 0,
-    });
+    if (editing) {
+      updateChild(editing.id, {
+        name: name.trim(),
+        avatar: avatar.src,
+        colour: colour.hex,
+      });
+    } else {
+      const id = `child-${Date.now()}`;
+      addChild({
+        id,
+        name: name.trim(),
+        avatar: avatar.src,
+        colour: colour.hex,
+        stars: 0,
+      });
+    }
     router.push("/student/who");
   };
 
   return (
     <div className="flex flex-1 flex-col gap-6">
       <BaronPageHeader
-        title="Add a child"
+        title={editing ? "Edit child" : "Add a child"}
         backHref="/student/who"
-        speakText="Add a child. Type a name, pick an avatar, and choose a colour."
+        speakText={
+          editing
+            ? `Edit ${editing.name}. Change the name, avatar, or colour.`
+            : "Add a child. Type a name, pick an avatar, and choose a colour."
+        }
       />
       <div className="relative z-10 grid flex-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]">
         <div className="flex flex-col gap-4">
@@ -203,7 +370,7 @@ export const AddChildView = () => {
       </div>
       <div className="relative z-10 flex justify-center pb-2">
         <BaronPrimaryButton className="w-[280px]" disabled={!canSave} onClick={save}>
-          Done
+          {editing ? "Save changes" : "Done"}
         </BaronPrimaryButton>
       </div>
     </div>
@@ -262,13 +429,13 @@ export const MyAdventureView = () => {
     return stagePath("hello-computer", currentStage as never);
   }, [currentStage, progress.lessonComplete]);
 
-  // Stagger stops along the winding path (no overlap)
+  // Stagger stops along the winding path — leave clear space on the left for Pixel
   const stopSpots = [
-    { left: "8%", top: "58%" },
-    { left: "28%", top: "42%" },
-    { left: "48%", top: "34%" },
-    { left: "68%", top: "40%" },
-    { left: "86%", top: "28%" },
+    { left: "20%", top: "56%" },
+    { left: "38%", top: "40%" },
+    { left: "55%", top: "32%" },
+    { left: "72%", top: "38%" },
+    { left: "88%", top: "26%" },
   ];
 
   return (
@@ -378,17 +545,28 @@ export const MyAdventureView = () => {
             );
           })}
 
-          <div className="absolute bottom-16 left-2 z-10 flex items-end gap-2 md:bottom-14 md:left-4 md:gap-3">
-            <Pixel size="md" interactive={false} />
-            <img src="/baron/devices/computer.svg" alt="" className="mb-2 size-12 md:size-14" />
+          {/* Pixel sits below-left of the trail — never on top of a stop circle */}
+          <div className="pointer-events-none absolute bottom-2 left-1 z-[5] flex w-[120px] flex-col items-center md:bottom-3 md:left-2 md:w-[140px]">
+            <Pixel
+              size="sm"
+              interactive={false}
+              className="!h-[110px] !w-[118px] md:!h-[128px] md:!w-[136px]"
+            />
+            <span className="-mt-1 rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-black text-[var(--baron-midnight)] shadow-sm">
+              Hello
+            </span>
           </div>
 
-          <div className="absolute bottom-16 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-1 md:bottom-14">
-            <div className="flex items-center gap-2 rounded-[16px] border-2 border-[var(--baron-midnight)] bg-[var(--baron-sunshine)] px-3 py-1.5">
-              <img src="/baron/icons/pointer.svg" alt="" className="size-5" />
-              <span className="text-sm font-black">Computer explorer</span>
+          {/* Computer + explorer callout sit together under the path */}
+          <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-end gap-3 md:bottom-4 md:gap-4">
+            <img src="/baron/devices/computer.svg" alt="" className="mb-1 size-12 md:size-14" />
+            <div className="flex flex-col items-center gap-1">
+              <div className="flex items-center gap-2 rounded-[16px] border-2 border-[var(--baron-midnight)] bg-[var(--baron-sunshine)] px-3 py-1.5">
+                <img src="/baron/icons/pointer.svg" alt="" className="size-5" />
+                <span className="text-sm font-black">Computer explorer</span>
+              </div>
+              <p className="baron-display text-xl font-semibold md:text-[22px]">Look how far!</p>
             </div>
-            <p className="baron-display text-xl font-semibold md:text-[22px]">Look how far!</p>
           </div>
         </div>
       </div>

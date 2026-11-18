@@ -8,6 +8,8 @@ export type FamilyChild = BaronChild & { colour?: string };
 type BaronFamilyContextValue = {
   children: FamilyChild[];
   addChild: (child: FamilyChild) => void;
+  updateChild: (id: string, patch: Partial<FamilyChild>) => void;
+  removeChild: (id: string) => FamilyChild | null;
 };
 
 const BaronFamilyContext = createContext<BaronFamilyContextValue | null>(null);
@@ -39,8 +41,21 @@ export const BaronFamilyProvider = ({ children }: { children: React.ReactNode })
     setList((current) => [...current, child]);
   };
 
+  const updateChild = (id: string, patch: Partial<FamilyChild>) => {
+    setList((current) => current.map((child) => (child.id === id ? { ...child, ...patch, id: child.id } : child)));
+  };
+
+  /** Removes a child. Keeps at least one. Returns the next child to select, or null if blocked. */
+  const removeChild = (id: string) => {
+    if (list.length <= 1) return null;
+    const remaining = list.filter((child) => child.id !== id);
+    if (remaining.length === list.length) return null;
+    setList(remaining);
+    return remaining[0] || null;
+  };
+
   return (
-    <BaronFamilyContext.Provider value={{ children: list, addChild }}>
+    <BaronFamilyContext.Provider value={{ children: list, addChild, updateChild, removeChild }}>
       {children}
     </BaronFamilyContext.Provider>
   );

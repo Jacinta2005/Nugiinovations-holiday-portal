@@ -12,13 +12,13 @@ const sheets: Record<
   { title: string; instruction: string; art: "computer" | "mouse" }
 > = {
   "colour-computer": {
-    title: "Colour the computer",
-    instruction: "Colour Pixel’s computer. Use bright crayons or pencils.",
+    title: "Draw a computer",
+    instruction: "Draw or colour Pixel’s computer. Use bright crayons or pencils.",
     art: "computer",
   },
   "trace-mouse": {
-    title: "Trace the mouse path",
-    instruction: "Trace the dotted path from the mouse to the screen.",
+    title: "Computer picture words",
+    instruction: "Say each picture word together, then trace the path from mouse to screen.",
     art: "mouse",
   },
 };

@@ -1,6 +1,6 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-<mask id="stroke0_0_279" fill="white">
-<path d="M20.9231 10.24L16 0L11.0769 10.24L0 11.52L8.61539 20.48L6.15385 32L16 26.88L25.8462 32L23.3846 20.48L32 11.52L20.9231 10.24Z"/>
-</mask>
-<path id="Pictogram" d="M16 0L20.9231 10.24L32 11.52L23.3846 20.48L25.8462 32L16 26.88L6.15385 32L8.61539 20.48L0 11.52L11.0769 10.24L16 0Z" stroke-width="5" stroke-linecap="round" stroke="#263451" mask="url(#stroke0_0_279)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <path d="M10 16 24 12l16 6 14-4v36l-14 4-16-6-14 4V16Z" fill="#BCEBD5" stroke="#263451" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M24 12v36M40 18v36" stroke="#263451" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M28 28c0-4.4 3.1-8 7-8s7 3.6 7 8-7 14-7 14-7-9.6-7-14Z" fill="#FFD6C1" stroke="#263451" stroke-width="2.5"/>
+  <circle cx="35" cy="28" r="2.6" fill="#263451"/>
 </svg>
