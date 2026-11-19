@@ -5,6 +5,7 @@ import Link from "next/link";
 import { baronPrintables } from "@/lib/portal/baron-content";
 import { BaronPageHeader, BaronPrimaryButton } from "@/components/baron/BaronControls";
 import { Pixel } from "@/components/baron/Pixel";
+import { NugiBaronLogo } from "@/components/baron/NugiBaronLogo";
 import { playBaronSfx, unlockBaronAudio } from "@/lib/portal/baron-audio";
 
 const sheets: Record<
@@ -48,7 +49,7 @@ export const BaronPrintableView = ({ id }: { id: string }) => {
       <div className="relative z-10 mx-auto w-full max-w-3xl flex-1">
         <div className="rounded-[28px] border-[3px] border-[var(--baron-midnight)] bg-white p-6 shadow-[0_5px_0_0_var(--baron-shadow)] print:border-black print:shadow-none">
           <div className="mb-4 flex items-center justify-between gap-3">
-            <img src="/brand/ni-logo.png" alt="Nugi Innovations" className="h-10 w-auto" />
+            <NugiBaronLogo compact />
             <p className="baron-display text-xl font-semibold print:text-black">{sheet.title}</p>
           </div>
           <p className="mb-6 font-extrabold text-[#788295] print:text-black">{sheet.instruction}</p>

@@ -30,6 +30,7 @@ import {
 import { Pixel } from "@/components/baron/Pixel";
 import { FunComputer } from "@/components/baron/FunComputer";
 import { ConfettiBurst } from "@/components/baron/ConfettiBurst";
+import { NugiBaronLogo } from "@/components/baron/NugiBaronLogo";
 import { playBaronSfx, startBaronMusic, stopBaronMusic, unlockBaronAudio } from "@/lib/portal/baron-audio";
 import { helloComputerLesson, stagePath as lessonStagePath } from "@/lib/portal/baron-curriculum";
 import { cn } from "@/lib/utils";
@@ -475,7 +476,9 @@ export const BaronCertificateView = ({ child }: { child: BaronChild }) => {
         <div className="relative w-full max-w-3xl rounded-[28px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-paper)] p-8">
           <div className="relative z-10 flex flex-col gap-6 md:flex-row md:items-center">
             <div className="flex-1 text-center">
-              <img src="/brand/ni-logo.png" alt="Nugi Innovations" className="mx-auto h-12 w-auto" />
+              <div className="flex justify-center">
+                <NugiBaronLogo />
+              </div>
               <p className="baron-display mt-4 text-[24px] font-semibold">Well done, {child.name}!</p>
               <p className="mt-3 font-extrabold">
                 {celebrated

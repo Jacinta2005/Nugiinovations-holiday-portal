@@ -404,38 +404,122 @@ export const BaronBreakView = () => {
         ? 100
         : 0;
 
+  const stretchBusy = phase === "instruct" || phase === "countdown" || phase === "go" || phase === "cheer";
+
+  /** Figma positions — spread wide around Pixel, not a side column. */
+  const linkSlots: Record<StretchId, string> = {
+    reach: "left-[2%] top-[18%] sm:left-[6%] sm:top-[16%] md:left-[10%] md:top-[14%]",
+    wiggle: "left-[4%] top-[58%] sm:left-[8%] sm:top-[56%] md:left-[12%] md:top-[54%]",
+    breathe: "right-[2%] top-[18%] sm:right-[6%] sm:top-[16%] md:right-[10%] md:top-[14%]",
+    rest: "right-[3%] top-[58%] sm:right-[8%] sm:top-[56%] md:right-[12%] md:top-[54%]",
+  };
+
+  const linkBounceDelay: Record<StretchId, string> = {
+    reach: "[animation-delay:0s]",
+    breathe: "[animation-delay:0.35s]",
+    wiggle: "[animation-delay:0.7s]",
+    rest: "[animation-delay:1.05s]",
+  };
+
+  const renderStretchLink = (s: StretchDef) => {
+    const completed = done.includes(s.id);
+    const isLive = activeId === s.id && phase !== "pick";
+    const stackIcon = s.id !== "rest";
+    const invite = phase === "pick" && !completed && !allDone;
+    return (
+      <button
+        key={s.id}
+        type="button"
+        disabled={stretchBusy}
+        onClick={() => {
+          followRef.current = false;
+          startStretch(s.id);
+        }}
+        className={cn(
+          "group absolute z-20",
+          invite && "baron-interactive",
+          linkSlots[s.id],
+          stretchBusy && !isLive && "pointer-events-none opacity-30",
+        )}
+        aria-label={s.label}
+      >
+        <span
+          className={cn(
+            "baron-display flex gap-1.5 text-[15px] font-semibold leading-tight sm:gap-2 sm:text-lg md:text-xl",
+            stackIcon ? "flex-col items-center" : "flex-row items-center",
+            invite && "baron-bounce-soft",
+            invite && linkBounceDelay[s.id],
+            completed && "text-[var(--baron-midnight)]/50",
+            isLive && "text-[var(--baron-blueberry)]",
+            !completed && !isLive && "text-[var(--baron-midnight)]",
+          )}
+        >
+          {completed ? (
+            <img src="/baron/icons/check.svg" alt="" className="size-5 sm:size-6" />
+          ) : (
+            <StretchIcon kind={s.icon} className="size-5 opacity-90 sm:size-6" />
+          )}
+          <span
+            className={cn(
+              "relative whitespace-nowrap pb-1 transition-[color]",
+              completed && "line-through decoration-[var(--baron-midnight)]/25",
+            )}
+          >
+            {s.label}
+            <span
+              className={cn(
+                "absolute inset-x-0 bottom-0 h-[2px] rounded-full transition-opacity",
+                isLive && "bg-[var(--baron-blueberry)] opacity-100",
+                invite && "bg-[var(--baron-midnight)]/35 opacity-100 baron-twinkle",
+                invite && linkBounceDelay[s.id],
+                completed && "bg-[var(--baron-mint)] opacity-60",
+                !invite && !isLive && !completed && "bg-[var(--baron-midnight)]/20 opacity-100",
+                "group-hover:bg-[var(--baron-midnight)] group-hover:opacity-100",
+              )}
+              aria-hidden
+            />
+          </span>
+        </span>
+      </button>
+    );
+  };
+
   return (
-    <div className="relative z-10 flex flex-1 flex-col gap-3">
+    <div className="relative z-10 flex flex-1 flex-col gap-2 md:gap-3">
       <BaronPageHeader
         title="Stretch with Pixel"
         backHref="/student"
         speakStyle="task"
-        speakText="Stretch with Pixel. Pick a stretch, or tap Follow Pixel. Listen to each task, then move along."
+        speakText="Stretch with Pixel. Pick a stretch. Listen to each task, then move along."
       />
 
-      <div className="relative mx-auto flex w-full max-w-xl flex-col items-center gap-1">
-        <div className="flex w-full items-center gap-3">
-          <div className="h-3 flex-1 overflow-hidden rounded-full border-2 border-[var(--baron-midnight)] bg-white/90">
-            <div
-              className="h-full rounded-full bg-[var(--baron-mint)] transition-all duration-500"
-              style={{ width: `${(done.length / stretches.length) * 100}%` }}
-            />
-          </div>
-          <span className="flex shrink-0 items-center gap-1 text-sm font-black">
-            <img src="/baron/icons/star.svg" alt="" className="size-5" />
-            {starsEarned}
-          </span>
-          <span className="shrink-0 text-sm font-black">
-            {done.length}/{stretches.length}
-          </span>
+      {phase !== "pick" || combo > 2 ? (
+        <div className="relative mx-auto flex w-full max-w-xl flex-col items-center gap-1">
+          {phase !== "pick" ? (
+            <div className="flex w-full items-center gap-3">
+              <div className="h-3 flex-1 overflow-hidden rounded-full border-2 border-[var(--baron-midnight)] bg-white/90">
+                <div
+                  className="h-full rounded-full bg-[var(--baron-mint)] transition-all duration-500"
+                  style={{ width: `${(done.length / stretches.length) * 100}%` }}
+                />
+              </div>
+              <span className="flex shrink-0 items-center gap-1 text-sm font-black">
+                <img src="/baron/icons/star.svg" alt="" className="size-5" />
+                {starsEarned}
+              </span>
+              <span className="shrink-0 text-sm font-black">
+                {done.length}/{stretches.length}
+              </span>
+            </div>
+          ) : null}
+          {combo > 2 && phase === "go" ? (
+            <p className="baron-display text-sm font-semibold text-[var(--baron-midnight)]/80">Keep going ×{combo}</p>
+          ) : null}
         </div>
-        {combo > 2 && phase === "go" ? (
-          <p className="baron-display text-sm font-semibold text-[var(--baron-midnight)]/80">Keep going ×{combo}</p>
-        ) : null}
-      </div>
+      ) : null}
 
       <div className="relative mx-auto min-h-0 w-full max-w-5xl flex-1">
-        <div className="relative h-full min-h-[500px] overflow-hidden md:min-h-[560px]">
+        <div className="relative h-full min-h-[520px] overflow-hidden md:min-h-[600px]">
           <div className="pointer-events-none absolute inset-0" aria-hidden>
             <img src="/baron/scenery/hill-distant.svg" alt="" className="absolute bottom-[16%] left-[-14%] h-[58%] w-[75%] max-w-none object-cover" />
             <img src="/baron/scenery/hill-meadow.svg" alt="" className="absolute bottom-[10%] right-[-12%] h-[62%] w-[78%] max-w-none object-cover" />
@@ -448,6 +532,7 @@ export const BaronBreakView = () => {
             <img src="/baron/scenery/flower.svg" alt="" className="baron-bounce-soft absolute bottom-[12%] left-[26%] h-11 w-auto [animation-delay:0.4s]" />
             <img src="/baron/scenery/flower.svg" alt="" className="baron-bounce-soft absolute bottom-[10%] right-[20%] h-12 w-auto [animation-delay:0.8s]" />
             <img src="/baron/devices/computer.svg" alt="" className="absolute bottom-[7%] left-[12%] size-11 opacity-90" />
+            <img src="/baron/devices/mouse.svg" alt="" className="absolute bottom-[6%] right-[14%] size-12 opacity-90 md:size-14" />
           </div>
 
           {(phase === "cheer" || allDone) && (
@@ -455,48 +540,19 @@ export const BaronBreakView = () => {
               active
               count={phase === "cheer" ? 40 : 56}
               replayKey={cheerKey}
-              // Stretch owns celebrate SFX itself — keep confetti quiet so crowd cheer never stacks
               withCheer={false}
             />
           )}
 
-          {/* Stretch cards */}
-          <div className="relative z-20 mx-auto mt-2 grid max-w-3xl grid-cols-2 gap-3 px-3 sm:grid-cols-4 md:mt-3 md:gap-4">
-            {stretches.map((s) => {
-              const completed = done.includes(s.id);
-              const isLive = activeId === s.id && phase !== "pick";
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  disabled={phase === "instruct" || phase === "countdown" || phase === "go" || phase === "cheer"}
-                  onClick={() => {
-                    followRef.current = false;
-                    startStretch(s.id);
-                  }}
-                  className={cn(
-                    "baron-interactive relative flex flex-col items-center gap-2 rounded-[22px] border-[3px] border-[var(--baron-midnight)] bg-white/90 px-2 py-3 shadow-[0_5px_0_0_var(--baron-shadow)]",
-                    completed && "bg-[var(--baron-mint)]/90",
-                    isLive && "bg-[var(--baron-sunshine)] ring-4 ring-[var(--baron-blueberry)]/60",
-                  )}
-                  aria-label={s.label}
-                >
-                  <StretchIcon kind={s.icon} />
-                  <span className="baron-display text-center text-sm font-semibold leading-tight md:text-base">{s.label}</span>
-                  {completed ? (
-                    <img src="/baron/icons/check.svg" alt="" className="absolute -right-1 -top-1 size-6 rounded-full bg-white p-0.5" />
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
+          {/* Spread stretch links around Pixel */}
+          {stretches.map((s) => renderStretchLink(s))}
 
-          {/* Pixel stage + play pad */}
-          <div className="absolute inset-x-0 bottom-2 z-10 flex flex-col items-center gap-2 md:bottom-3">
+          {/* Pixel + standing pad + dashed halo */}
+          <div className="absolute inset-x-0 top-[22%] z-10 flex flex-col items-center md:top-[20%]">
             {(phase === "instruct" || phase === "countdown" || phase === "go" || phase === "cheer") && (
               <p
                 className={cn(
-                  "baron-display max-w-[min(92%,420px)] rounded-full bg-white/95 px-5 py-2 text-center font-semibold shadow-[0_4px_0_rgba(38,52,81,0.1)]",
+                  "baron-display mb-2 max-w-[min(92%,420px)] rounded-full bg-white/95 px-5 py-2 text-center font-semibold shadow-[0_4px_0_rgba(38,52,81,0.1)]",
                   phase === "instruct" && "bg-[var(--baron-blueberry)]/90 text-base md:text-lg",
                   phase === "countdown" && "min-w-[72px] text-4xl md:text-5xl",
                   phase === "go" && "text-xl md:text-2xl",
@@ -512,23 +568,24 @@ export const BaronBreakView = () => {
             )}
 
             <div className="relative flex flex-col items-center">
-              <svg className="pointer-events-none absolute left-1/2 top-[2%] h-[78%] w-[78%] -translate-x-1/2" viewBox="0 0 100 100" aria-hidden>
-                <circle cx="50" cy="50" r="46" fill="none" stroke="white" strokeOpacity="0.5" strokeWidth="4" />
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="46"
+              {/* Dashed white arc over Pixel (Figma halo) */}
+              <svg
+                className="pointer-events-none absolute left-1/2 top-[-6%] z-0 h-[58%] w-[92%] -translate-x-1/2 md:top-[-8%]"
+                viewBox="0 0 200 100"
+                aria-hidden
+              >
+                <path
+                  d="M 18 78 A 82 70 0 0 1 182 78"
                   fill="none"
-                  stroke="#64A98C"
+                  stroke="white"
                   strokeWidth="5"
                   strokeLinecap="round"
-                  strokeDasharray={`${(ringPct / 100) * 289} 289`}
-                  transform="rotate(-90 50 50)"
-                  className="transition-[stroke-dasharray] duration-150"
+                  strokeDasharray="10 12"
+                  opacity="0.95"
                 />
               </svg>
-              <img src="/baron/pixel/twinkles.svg" alt="" className="pointer-events-none absolute -left-5 top-1 h-11 w-auto" />
-              <img src="/baron/pixel/twinkles.svg" alt="" className="pointer-events-none absolute -right-3 top-5 h-9 w-auto rotate-12" />
+              <img src="/baron/pixel/twinkles.svg" alt="" className="pointer-events-none absolute -left-6 top-2 z-20 h-10 w-auto md:h-12" />
+              <img src="/baron/pixel/twinkles.svg" alt="" className="pointer-events-none absolute -right-4 top-6 z-20 h-8 w-auto rotate-12 md:h-10" />
               <Pixel
                 key={`${activeId ?? "idle"}-${phase === "go" ? "go" : "idle"}`}
                 size="lg"
@@ -544,16 +601,38 @@ export const BaronBreakView = () => {
                     onPlayPadUp();
                   }
                 }}
-                className="!h-[200px] !w-[216px] md:!h-[240px] md:!w-[256px]"
+                className="relative z-10 !h-[200px] !w-[216px] md:!h-[248px] md:!w-[268px]"
               />
-              <div className="mt-[-6px] h-4 w-36 rounded-[50%] border-2 border-[var(--baron-midnight)]/15 bg-[#BCEBD5] md:w-40" />
+              {/* Standing pad under feet */}
+              <svg
+                className="pointer-events-none relative z-0 -mt-1 h-10 w-40 md:-mt-2 md:h-12 md:w-48"
+                viewBox="0 0 200 40"
+                aria-hidden
+              >
+                <ellipse cx="100" cy="22" rx="86" ry="13" fill="#BCEBD5" stroke="#263451" strokeWidth="2.5" />
+                {phase !== "pick" ? (
+                  <ellipse
+                    cx="100"
+                    cy="22"
+                    rx="86"
+                    ry="13"
+                    fill="none"
+                    stroke="#64A98C"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    pathLength={100}
+                    strokeDasharray={`${Math.max(0, Math.min(100, ringPct))} 100`}
+                    className="transition-[stroke-dasharray] duration-150"
+                  />
+                ) : null}
+              </svg>
             </div>
 
             {phase === "go" && active ? (
               <button
                 type="button"
                 className={cn(
-                  "baron-interactive flex min-h-[68px] w-[min(92%,360px)] select-none items-center justify-center rounded-[28px] border-[3px] border-[var(--baron-midnight)] px-4 py-3 text-center shadow-[0_6px_0_0_var(--baron-shadow)] active:translate-y-1 active:shadow-none",
+                  "baron-interactive mt-3 flex min-h-[68px] w-[min(92%,360px)] select-none items-center justify-center rounded-[28px] border-[3px] border-[var(--baron-midnight)] px-4 py-3 text-center shadow-[0_6px_0_0_var(--baron-shadow)] active:translate-y-1 active:shadow-none",
                   active.action === "tap" && "bg-[var(--baron-blueberry)]",
                   active.action === "breathe" && "bg-[var(--baron-mint)]",
                   active.action === "blink" && "bg-[var(--baron-sunshine)]",
@@ -577,13 +656,8 @@ export const BaronBreakView = () => {
               </button>
             ) : null}
 
-            {phase === "pick" && !allDone ? (
-              <p className="rounded-full bg-white/90 px-4 py-1.5 text-sm font-black shadow-sm">
-                Pick a stretch — or follow Pixel through all four
-              </p>
-            ) : null}
             {allDone && phase === "pick" ? (
-              <p className="baron-display rounded-full bg-[var(--baron-sunshine)] px-4 py-2 text-lg font-semibold shadow-sm">
+              <p className="baron-display mt-3 rounded-full bg-[var(--baron-sunshine)] px-4 py-2 text-lg font-semibold shadow-sm">
                 Stretch break complete! +{starsEarned} stars
               </p>
             ) : null}
@@ -592,22 +666,6 @@ export const BaronBreakView = () => {
       </div>
 
       <div className="relative z-10 flex flex-wrap items-center justify-center gap-3 pb-1">
-        {phase === "pick" && !allDone ? (
-          <BaronPrimaryButton
-            className="w-[240px]"
-            onClick={() => {
-              unlockBaronAudio();
-              playBaronSfx("trail");
-              followRef.current = true;
-              setDone([]);
-              doneRef.current = [];
-              setStarsEarned(0);
-              startStretch(stretches[0].id);
-            }}
-          >
-            Follow Pixel
-          </BaronPrimaryButton>
-        ) : null}
         {allDone && phase === "pick" ? (
           <BaronPrimaryButton
             className="w-[220px]"

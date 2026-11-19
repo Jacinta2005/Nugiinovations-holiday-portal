@@ -163,47 +163,49 @@ export const BaronTreasureView = ({ child }: { child: BaronChild }) => {
       <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-6 px-1 py-2 md:flex-row md:items-start md:gap-8 md:py-4">
         <div className="w-full max-w-xl rounded-[32px] border-[3px] border-[var(--baron-midnight)] bg-white p-4 shadow-[0_5px_0_0_rgba(38,52,81,0.08)] md:p-5">
           {tab === "stickers" ? (
-            <div className="space-y-4">
-              <div className="grid grid-cols-3 gap-3 md:gap-4">
-                {bookStickers.map((sticker) => {
-                  const selected = selectedSticker === sticker.id;
-                  return (
-                    <button
-                      key={sticker.id}
-                      type="button"
-                    onClick={() => {
-                      unlockBaronAudio();
-                      playBaronSfx("pop");
-                      setConfirmRemove(false);
-                      setSelectedSticker((cur) => (cur === sticker.id ? null : sticker.id));
-                    }}
-                      className={cn(
-                        "baron-interactive relative flex aspect-square items-center justify-center rounded-[22px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-sunshine)] md:rounded-[26px]",
-                        selected && "ring-4 ring-[var(--baron-blueberry)]",
-                      )}
-                      aria-label={sticker.label}
-                      aria-pressed={selected}
-                    >
-                      <StickerArt id={sticker.id} unlocked />
-                    </button>
-                  );
-                })}
+            <div className="flex flex-col gap-4">
+              <div className="max-h-[320px] overflow-y-auto overscroll-contain pr-1 md:max-h-[380px]">
+                <div className="grid grid-cols-3 gap-3 md:gap-4">
+                  {bookStickers.map((sticker) => {
+                    const selected = selectedSticker === sticker.id;
+                    return (
+                      <button
+                        key={sticker.id}
+                        type="button"
+                        onClick={() => {
+                          unlockBaronAudio();
+                          playBaronSfx("pop");
+                          setConfirmRemove(false);
+                          setSelectedSticker((cur) => (cur === sticker.id ? null : sticker.id));
+                        }}
+                        className={cn(
+                          "baron-interactive relative flex aspect-square items-center justify-center rounded-[22px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-sunshine)] md:rounded-[26px]",
+                          selected && "ring-4 ring-[var(--baron-blueberry)]",
+                        )}
+                        aria-label={sticker.label}
+                        aria-pressed={selected}
+                      >
+                        <StickerArt id={sticker.id} unlocked />
+                      </button>
+                    );
+                  })}
 
-                {availableToAdd.length > 0 ? (
-                  <button
-                    type="button"
-                    onClick={openAdd}
-                    className="baron-interactive relative flex aspect-square flex-col items-center justify-center gap-2 rounded-[22px] border-[3px] border-dashed border-[var(--baron-midnight)] bg-[var(--baron-paper)] md:rounded-[26px]"
-                    aria-label="Add a sticker"
-                  >
-                    <img src="/baron/icons/add.svg" alt="" className="size-10 md:size-12" />
-                    <span className="text-xs font-black text-[var(--baron-midnight)]">Add</span>
-                  </button>
-                ) : null}
+                  {availableToAdd.length > 0 ? (
+                    <button
+                      type="button"
+                      onClick={openAdd}
+                      className="baron-interactive relative flex aspect-square flex-col items-center justify-center gap-2 rounded-[22px] border-[3px] border-dashed border-[var(--baron-midnight)] bg-[var(--baron-paper)] md:rounded-[26px]"
+                      aria-label="Add a sticker"
+                    >
+                      <img src="/baron/icons/add.svg" alt="" className="size-10 md:size-12" />
+                      <span className="text-xs font-black text-[var(--baron-midnight)]">Add</span>
+                    </button>
+                  ) : null}
+                </div>
               </div>
 
               {selectedSticker ? (
-                <div className="flex flex-col items-center gap-3">
+                <div className="flex shrink-0 flex-col items-center gap-3">
                   <p className="text-center text-sm font-black text-[var(--baron-midnight)]">
                     {getBaronSticker(selectedSticker).label}
                   </p>
@@ -220,19 +222,19 @@ export const BaronTreasureView = ({ child }: { child: BaronChild }) => {
                   </button>
                 </div>
               ) : (
-                <p className="text-center text-sm font-bold text-[#788295]">
+                <p className="shrink-0 text-center text-sm font-bold text-[#788295]">
                   Tap a sticker, or add a new icon to your book.
                 </p>
               )}
 
               {availableToAdd.length > 0 ? (
-                <div className="flex justify-center">
+                <div className="flex shrink-0 justify-center">
                   <BaronPrimaryButton className="!h-12 px-5 text-sm" onClick={openAdd}>
                     Add sticker
                   </BaronPrimaryButton>
                 </div>
               ) : (
-                <p className="text-center text-sm font-bold text-[#788295]">Your sticker book is full of icons!</p>
+                <p className="shrink-0 text-center text-sm font-bold text-[#788295]">Your sticker book is full of icons!</p>
               )}
             </div>
           ) : (

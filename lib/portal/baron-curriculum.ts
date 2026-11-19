@@ -82,7 +82,7 @@ export const baronScreens: {
   { id: "quiz", title: "Quiz", href: "/student/lessons/hello-computer/quiz", group: "lesson" },
   { id: "you-did-it", title: "You did it!", href: "/student/lessons/hello-computer/you-did-it", group: "lesson" },
   { id: "mouse-meadow", title: "Mouse meadow", href: "/student/activities/mouse-meadow", group: "lesson" },
-  { id: "keyboard-cove", title: "Find the keyboard", href: "/student/activities/keyboard-cove", group: "lesson" },
+  { id: "keyboard-cove", title: "Find the keyboard & space bar", href: "/student/activities/keyboard-cove", group: "lesson" },
   { id: "safety-garden", title: "Safety garden", href: "/student/activities/safety-garden", group: "lesson" },
   { id: "picture-words", title: "Picture words", href: "/student/picture-words", group: "collection" },
   { id: "my-creations", title: "My Creations", href: "/student/creations", group: "collection" },
@@ -155,6 +155,12 @@ export const helloComputerLesson: BaronLesson = {
     },
     {
       id: "q3",
+      prompt: "Which key makes a space between words?",
+      options: ["Space bar", "Mouse", "Star"],
+      answer: 0,
+    },
+    {
+      id: "q4",
       prompt: "Who cheers you on while you learn?",
       options: ["Pixel", "A cloud", "A shoe"],
       answer: 0,
@@ -163,6 +169,7 @@ export const helloComputerLesson: BaronLesson = {
   pictureWords: [
     { id: "computer", label: "Computer", hint: "A machine that helps us learn", icon: "/baron/devices/computer.svg" },
     { id: "keyboard", label: "Keyboard", hint: "Keys that make letters", icon: "/baron/icons/keyboard.svg" },
+    { id: "space-bar", label: "Space bar", hint: "The long key that makes a space", icon: "/baron/icons/space-bar.svg" },
     { id: "mouse", label: "Mouse", hint: "Helps you point and click", icon: "/baron/devices/mouse.svg" },
     { id: "screen", label: "Screen", hint: "Where pictures appear", icon: "/baron/devices/computer.svg" },
     { id: "draw", label: "Draw", hint: "Make a picture", icon: "/baron/icons/pencil.svg" },

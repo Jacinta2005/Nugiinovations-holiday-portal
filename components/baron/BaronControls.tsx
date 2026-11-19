@@ -217,6 +217,7 @@ export const BaronPageHeader = ({
   speakText,
   autoSpeak = true,
   speakStyle = "task",
+  leading,
 }: {
   title: string;
   backHref?: string;
@@ -225,6 +226,8 @@ export const BaronPageHeader = ({
   speakText?: string;
   autoSpeak?: boolean;
   speakStyle?: BaronSpeakStyle;
+  /** Optional content beside the title (e.g. avatar). */
+  leading?: React.ReactNode;
 }) => {
   const prompt = (speakText || title).trim();
   const onceKey = `${title}::${prompt}`;
@@ -237,9 +240,12 @@ export const BaronPageHeader = ({
           Back
         </BaronSecondaryButton>
       )}
-      <h1 className="baron-display min-w-0 flex-1 text-xl font-semibold text-[var(--baron-midnight)] md:text-[26px]">
-        {title}
-      </h1>
+      <div className="flex min-w-0 flex-1 items-center gap-2.5 md:gap-3">
+        {leading}
+        <h1 className="baron-display min-w-0 text-xl font-semibold text-[var(--baron-midnight)] md:text-[26px]">
+          {title}
+        </h1>
+      </div>
       <div className="flex items-center gap-2">
         {autoSpeak ? <BaronHearTaskButton text={prompt} style={speakStyle} /> : null}
         <BaronSpeakerButton />

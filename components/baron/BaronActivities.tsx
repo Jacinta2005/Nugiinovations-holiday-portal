@@ -2,24 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { type BaronLessonStage } from "@/lib/portal/baron-content";
+import { baronLesson, type BaronLessonStage } from "@/lib/portal/baron-content";
 import { stagePath as curriculumStagePath } from "@/lib/portal/baron-curriculum";
-
-const stagePath = (stage: string) => curriculumStagePath("hello-computer", stage as never);
-const baronLesson = {
-  watchPrompt: "Watch Pixel say hello to the computer.",
-  playTitle: "Mouse meadow",
-  playPrompt: "Click the glowing spots to practice pointing.",
-  doTitle: "Keyboard cove",
-  doPrompt: "Tap the sunny keys when they light up.",
-  starMessage: "You earned a star!",
-  reviewPrompt: "Quick play — match the pictures.",
-  quizQuestions: [
-    { id: "q1", prompt: "What do we use to point on the screen?", options: ["Mouse", "Speaker", "Printer"], answer: 0 },
-    { id: "q2", prompt: "Where do letters appear when we type?", options: ["Keyboard", "Screen", "Chair"], answer: 1 },
-    { id: "q3", prompt: "Who cheers you on while you learn?", options: ["Pixel", "A cloud", "A shoe"], answer: 0 },
-  ],
-};
 import { useBaronLearning } from "@/components/baron/BaronLearningState";
 import { BaronPrimaryButton } from "@/components/baron/BaronControls";
 import { FunComputer } from "@/components/baron/FunComputer";
@@ -27,6 +11,8 @@ import { Pixel } from "@/components/baron/Pixel";
 import { playBaronSfx, unlockBaronAudio } from "@/lib/portal/baron-audio";
 import { speakBaron, stopBaronSpeech } from "@/lib/portal/baron-speak";
 import { cn } from "@/lib/utils";
+
+const stagePath = (stage: string) => curriculumStagePath("hello-computer", stage as never);
 
 type WatchBeat = "idle" | "hello" | "wave" | "done";
 
@@ -381,23 +367,52 @@ export const QuizActivity = () => {
   };
 
   if (finished || progress.quizScore) {
+    const answered = Object.keys(answers).length || progress.quizScore?.total || questions.length;
     return (
-      <div className="flex flex-col items-center gap-4">
-        <p className="baron-display text-[22px] font-semibold">Quiz ready to score</p>
-        <BaronPrimaryButton onClick={finish} className="w-[280px]">
-          See results
-        </BaronPrimaryButton>
+      <div className="relative z-10 flex w-full max-w-3xl flex-col items-center gap-6 px-2 py-4 md:gap-8">
+        <div className="flex w-full flex-col items-center gap-5 sm:flex-row sm:items-end sm:justify-center sm:gap-8">
+          <Pixel size="lg" className="!h-[180px] !w-[190px] md:!h-[210px] md:!w-[222px]" />
+
+          <div className="flex w-full max-w-md flex-col items-center">
+            <div className="relative z-10 flex w-full flex-col items-center gap-3 rounded-[28px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-sunshine)] px-6 py-6 shadow-[0_5px_0_0_var(--baron-shadow)] md:gap-4 md:px-7 md:py-7">
+              <img src="/baron/icons/trophy.svg" alt="" className="size-14 md:size-16" />
+              <p className="baron-display text-center text-[24px] font-semibold text-[var(--baron-midnight)] md:text-[28px]">
+                Quiz ready to score
+              </p>
+              <p className="text-center text-sm font-extrabold text-[var(--baron-midnight)]/80 md:text-base">
+                You finished {answered} questions. Tap to see your stars!
+              </p>
+              <BaronPrimaryButton onClick={finish} className="mt-1 h-[56px] w-full max-w-[260px] text-lg" sound="success">
+                See results
+              </BaronPrimaryButton>
+            </div>
+            <div className="h-9 w-5 rounded-b-lg bg-[var(--baron-midnight)]" aria-hidden />
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-4">
-      <p className="font-black">
-        Question {index + 1} of {questions.length}
-      </p>
-      <div className="rounded-[28px] border-2 border-[var(--baron-midnight)] bg-white p-6">
-        <p className="baron-display text-2xl font-semibold">{question.prompt}</p>
+    <div className="relative z-10 flex w-full max-w-2xl flex-col gap-4">
+      <div className="flex items-center justify-between gap-3">
+        <p className="font-black text-[var(--baron-midnight)]">
+          Question {index + 1} of {questions.length}
+        </p>
+        <div className="flex gap-1.5">
+          {questions.map((q, i) => (
+            <span
+              key={q.id}
+              className={cn(
+                "size-2.5 rounded-full",
+                i < index ? "bg-[var(--baron-mint)]" : i === index ? "bg-[var(--baron-midnight)]" : "bg-[var(--baron-pebble)]",
+              )}
+            />
+          ))}
+        </div>
+      </div>
+      <div className="rounded-[28px] border-[3px] border-[var(--baron-midnight)] bg-white p-5 shadow-[0_5px_0_0_var(--baron-shadow)] md:p-6">
+        <p className="baron-display text-2xl font-semibold text-[var(--baron-midnight)]">{question.prompt}</p>
         <div className="mt-4 grid gap-3">
           {question.options.map((option, optionIndex) => (
             <button
@@ -405,7 +420,7 @@ export const QuizActivity = () => {
               type="button"
               onClick={() => choose(optionIndex)}
               className={cn(
-                "rounded-[20px] border-2 border-[var(--baron-pebble)] bg-[var(--baron-paper)] px-4 py-4 text-left text-sm font-black",
+                "baron-interactive rounded-[20px] border-[3px] border-[var(--baron-pebble)] bg-[var(--baron-paper)] px-4 py-4 text-left text-sm font-black text-[var(--baron-midnight)]",
                 feedback && optionIndex === question.answer && "border-[var(--baron-midnight)] bg-[var(--baron-mint)]",
                 feedback === "wrong" &&
                   answers[question.id] === optionIndex &&

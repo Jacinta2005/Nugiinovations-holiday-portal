@@ -12,6 +12,7 @@ import {
 } from "@/components/baron/BaronControls";
 import { Pixel } from "@/components/baron/Pixel";
 import { FunComputer } from "@/components/baron/FunComputer";
+import { NugiBaronLogo } from "@/components/baron/NugiBaronLogo";
 import { playBaronSfx, unlockBaronAudio } from "@/lib/portal/baron-audio";
 import { speakBaron } from "@/lib/portal/baron-speak";
 import { stagePath } from "@/lib/portal/baron-content";
@@ -97,9 +98,19 @@ const KEYBOARD_FIND_CHOICES = [
   { id: "book", label: "Book", icon: "/baron/icons/book.svg", correct: false, fun: false },
 ] as const;
 
+const SPACE_BAR_FIND_CHOICES = [
+  { id: "mouse", label: "Mouse", icon: "/baron/devices/mouse.svg", correct: false, fun: false },
+  { id: "star", label: "Star", icon: "/baron/icons/star.svg", correct: false, fun: false },
+  { id: "space-bar", label: "Space bar", icon: "/baron/icons/space-bar.svg", correct: true, fun: false },
+  { id: "flower", label: "Flower", icon: "/baron/icons/flower.svg", correct: false, fun: false },
+] as const;
+
+type CoveTask = "keyboard" | "space-bar";
+
 export const KeyboardCoveScreen = () => {
   const router = useRouter();
   const { progress, completeStage, setKeyboardCoveStep, advanceAdventure } = useBaronLearning();
+  const [task, setTask] = useState<CoveTask>(progress.keyboardCoveStep >= 3 ? "space-bar" : "keyboard");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<"idle" | "success" | "retry">("idle");
   const [passed, setPassed] = useState(false);
@@ -108,14 +119,20 @@ export const KeyboardCoveScreen = () => {
     if (progress.keyboardCoveStep < 2) setKeyboardCoveStep(2);
   }, [progress.keyboardCoveStep, setKeyboardCoveStep]);
 
-  // Design shows 2 of 4 stars lit at the start of this find step
-  const litStars = passed ? 3 : 2;
-  const prompt = "Find the keyboard. Take a look, then choose the keyboard.";
+  const choices = task === "keyboard" ? KEYBOARD_FIND_CHOICES : SPACE_BAR_FIND_CHOICES;
+  const title = task === "keyboard" ? "Find the keyboard" : "Find the space bar";
+  const prompt =
+    task === "keyboard"
+      ? "Find the keyboard. Take a look, then choose the keyboard."
+      : "Find the space bar. It is the long key that makes a space between words.";
+  const successLabel = task === "keyboard" ? "Keyboard!" : "Space bar!";
+  // 2 lit at keyboard start → 3 after keyboard → 4 after space bar
+  const litStars = task === "space-bar" ? (passed ? 4 : 3) : passed ? 3 : 2;
 
   const onChoose = () => {
     if (!selectedId || passed) return;
     unlockBaronAudio();
-    const choice = KEYBOARD_FIND_CHOICES.find((c) => c.id === selectedId);
+    const choice = choices.find((c) => c.id === selectedId);
     if (!choice) return;
 
     if (!choice.correct) {
@@ -128,28 +145,48 @@ export const KeyboardCoveScreen = () => {
     playBaronSfx("success");
     setFeedback("success");
     setPassed(true);
-    setKeyboardCoveStep(3);
-    completeStage("draw-computer", { stars: 1, word: "type", creation: "Find the keyboard", hat: "party" });
-    speakBaron("You did it! That is the keyboard.", progress.settings.volume, { chime: false, style: "cheer" });
+
+    if (task === "keyboard") {
+      setKeyboardCoveStep(3);
+      completeStage("draw-computer", { stars: 1, word: "type", creation: "Find the keyboard", hat: "party" });
+      speakBaron("You did it! That is the keyboard.", progress.settings.volume, { chime: false, style: "cheer" });
+      return;
+    }
+
+    setKeyboardCoveStep(4);
+    completeStage("draw-computer", { stars: 1, word: "type", creation: "Find the space bar", sticker: "keyboard" });
+    speakBaron("You did it! That is the space bar.", progress.settings.volume, { chime: false, style: "cheer" });
+  };
+
+  const onNext = () => {
+    unlockBaronAudio();
+    playBaronSfx("click-primary");
+    if (task === "keyboard") {
+      setTask("space-bar");
+      setSelectedId(null);
+      setFeedback("idle");
+      setPassed(false);
+      return;
+    }
+    advanceAdventure(10);
+    router.push("/student/activities/safety-garden");
   };
 
   return (
     <div className="relative z-10 flex flex-1 flex-col">
-      {/* Header */}
       <div className="relative flex h-[56px] w-full shrink-0 items-center">
         <BaronSecondaryButton href="/student/activities/mouse-meadow" className="relative z-10 w-[112px]">
           Back
         </BaronSecondaryButton>
         <h1 className="pointer-events-none absolute inset-x-0 text-center baron-display text-2xl font-semibold text-[var(--baron-midnight)] md:text-[28px]">
-          Find the keyboard
+          {title}
         </h1>
         <div className="relative z-10 ml-auto">
           <BaronSpeakerButton />
         </div>
-        <BaronTaskNarrator text={prompt} onceKey="find-the-keyboard" />
+        <BaronTaskNarrator text={prompt} onceKey={`find-${task}`} />
       </div>
 
-      {/* Star progress — 4 slots */}
       <div className="flex justify-center gap-2 py-2 md:gap-3 md:py-3">
         {[0, 1, 2, 3].map((i) => (
           <div
@@ -165,10 +202,9 @@ export const KeyboardCoveScreen = () => {
         ))}
       </div>
 
-      {/* Choices */}
       <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center gap-6 py-2 md:gap-8">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:gap-4">
-          {KEYBOARD_FIND_CHOICES.map((choice) => {
+          {choices.map((choice) => {
             const selected = selectedId === choice.id;
             const wrong = feedback === "retry" && selected;
             const correct = feedback === "success" && selected;
@@ -193,7 +229,7 @@ export const KeyboardCoveScreen = () => {
                 aria-label={choice.label}
                 aria-pressed={selected}
               >
-                {choice.fun ? (
+                {"fun" in choice && choice.fun ? (
                   <FunComputer size="sm" interactive={false} />
                 ) : (
                   <img src={choice.icon} alt="" className="size-[70%] max-h-24 object-contain" />
@@ -203,7 +239,6 @@ export const KeyboardCoveScreen = () => {
           })}
         </div>
 
-        {/* Pixel + hint */}
         <div className="flex items-end justify-center gap-3 md:gap-4">
           <div className="relative">
             <span
@@ -226,7 +261,7 @@ export const KeyboardCoveScreen = () => {
             </span>
             <div className="leading-tight">
               <p className="baron-display text-lg font-semibold">You did it!</p>
-              <p className="text-sm font-extrabold text-[var(--baron-midnight)]/80">Keyboard!</p>
+              <p className="text-sm font-extrabold text-[var(--baron-midnight)]/80">{successLabel}</p>
             </div>
           </div>
         ) : null}
@@ -246,16 +281,8 @@ export const KeyboardCoveScreen = () => {
 
       <div className="flex shrink-0 justify-center gap-3 pb-3">
         {passed ? (
-          <BaronPrimaryButton
-            className="h-[56px] w-[min(100%,320px)] text-lg md:w-[336px]"
-            onClick={() => {
-              unlockBaronAudio();
-              playBaronSfx("click-primary");
-              advanceAdventure(10);
-              router.push("/student/activities/safety-garden");
-            }}
-          >
-            Next
+          <BaronPrimaryButton className="h-[56px] w-[min(100%,320px)] text-lg md:w-[336px]" onClick={onNext}>
+            {task === "keyboard" ? "Next: Space bar" : "Next"}
           </BaronPrimaryButton>
         ) : (
           <BaronPrimaryButton
@@ -368,7 +395,7 @@ const PracticeChrome = ({
   <div className="relative z-10 flex flex-1 flex-col gap-4 lg:flex-row">
     <aside className="w-full shrink-0 rounded-[28px] border-2 border-[var(--baron-midnight)] bg-white/90 p-4 lg:w-56">
       <div className="mb-4 flex items-center gap-2">
-        <img src="/brand/ni-logo.png" alt="Nugi Innovations" className="h-8 w-auto" />
+        <NugiBaronLogo compact />
       </div>
       <p className="mb-3 text-xs font-black tracking-wide text-[#788295]">YOUR TRAIL</p>
       <div className="space-y-2">

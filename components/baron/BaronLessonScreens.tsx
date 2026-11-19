@@ -108,7 +108,7 @@ const ADVENTURE_ISLANDS = [
   { n: 7, href: "/student/lessons/hello-computer/you-did-it", label: "You did it" },
   { n: 8, href: "/student/certificate", label: "Certificate" },
   { n: 9, href: "/student/activities/mouse-meadow", label: "Mouse meadow" },
-  { n: 10, href: "/student/activities/keyboard-cove", label: "Keyboard cove" },
+  { n: 10, href: "/student/activities/keyboard-cove", label: "Keyboard & space" },
   { n: 11, href: "/student/activities/safety-garden", label: "Safety garden" },
   { n: 12, href: "/student/picture-words", label: "Picture words" },
   { n: 13, href: "/student/creations", label: "Creations" },

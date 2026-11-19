@@ -6,7 +6,7 @@ import { helloComputerLesson, stagePath } from "@/lib/portal/baron-curriculum";
 import { useBaronLearning } from "@/components/baron/BaronLearningState";
 import { BaronPageHeader, BaronPrimaryButton, ProgressStep } from "@/components/baron/BaronControls";
 import { Pixel } from "@/components/baron/Pixel";
-import { FunComputer } from "@/components/baron/FunComputer";
+import { NugiBaronLogo } from "@/components/baron/NugiBaronLogo";
 import { playBaronSfx, unlockBaronAudio } from "@/lib/portal/baron-audio";
 
 export const BaronHomeView = ({ child }: { child: BaronChild }) => {
@@ -23,36 +23,21 @@ export const BaronHomeView = ({ child }: { child: BaronChild }) => {
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <BaronPageHeader title={`Hello, ${child.name}!`} backHref="/student/who" speakText={task} />
-      <div className="relative z-10 flex flex-wrap items-center gap-4 md:gap-6">
-        <div className="flex w-20 flex-col items-center gap-2">
-          <img src={child.avatar} alt="" className="size-20 rounded-full object-contain" />
-          <span className="baron-display text-xl font-semibold">{child.name}</span>
-        </div>
-        <button
-          type="button"
-          className="baron-interactive flex items-center gap-4 rounded-[20px] bg-[var(--baron-sunshine)] p-4"
-          onClick={() => {
-            unlockBaronAudio();
-            playBaronSfx("star");
-          }}
-        >
-          <img src="/baron/icons/star.svg" alt="" className="size-8 baron-bounce-soft" />
-          <span className="baron-display text-xl font-semibold">{progress.stars}</span>
-        </button>
-        <Link
-          href="/student/chest"
-          aria-label="Open treasure chest"
-          className="baron-interactive"
-          onClick={() => {
-            unlockBaronAudio();
-            playBaronSfx("coins");
-          }}
-        >
-          <img src="/baron/icons/chest.svg" alt="" className="size-20" />
-        </Link>
-        <FunComputer size="sm" />
+      <div className="relative z-10">
+        <NugiBaronLogo />
       </div>
+      <BaronPageHeader
+        title={`Hello, ${child.name}!`}
+        backHref="/student/who"
+        speakText={task}
+        leading={
+          <img
+            src={child.avatar}
+            alt=""
+            className="size-10 shrink-0 rounded-full object-contain md:size-12"
+          />
+        }
+      />
       <div className="relative z-10 flex flex-1 flex-col items-center gap-6 lg:flex-row lg:items-end lg:justify-center lg:gap-10">
         <Pixel size="lg" />
         <div className="flex w-full max-w-[480px] flex-col items-center gap-4">

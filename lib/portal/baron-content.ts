@@ -59,7 +59,7 @@ export const baronLesson = {
   playTitle: "Mouse meadow",
   playPrompt: "Click the glowing spots to practice pointing.",
   doTitle: "Keyboard cove",
-  doPrompt: "Tap the sunny keys when they light up.",
+  doPrompt: "Find the keyboard, then find the space bar.",
   starMessage: "You earned a star!",
   reviewPrompt: "Quick play — match the pictures.",
   quizQuestions: [
@@ -77,6 +77,12 @@ export const baronLesson = {
     },
     {
       id: "q3",
+      prompt: "Which key makes a space between words?",
+      options: ["Space bar", "Mouse", "Star"],
+      answer: 0,
+    },
+    {
+      id: "q4",
       prompt: "Who cheers you on while you learn?",
       options: ["Pixel", "A cloud", "A shoe"],
       answer: 0,
@@ -103,6 +109,7 @@ export const baronStickers = [
   { id: "chest", label: "Treasure chest", icon: "/baron/icons/chest.svg" },
   { id: "mouse", label: "Mouse", icon: "/baron/devices/mouse.svg" },
   { id: "keyboard", label: "Keyboard", icon: "/baron/icons/keyboard.svg" },
+  { id: "space-bar", label: "Space bar", icon: "/baron/icons/space-bar.svg" },
   { id: "map", label: "Map", icon: "/baron/icons/map.svg" },
   { id: "pencil", label: "Pencil", icon: "/baron/icons/pencil.svg" },
   { id: "book", label: "Book", icon: "/baron/icons/book.svg" },

@@ -38,6 +38,13 @@ const destinations = [
     sound: "book" as const,
     match: ["/student/picture-words", "/student/word-wall", "/student/creations"],
   },
+  {
+    href: "/student/break",
+    label: "Stretch",
+    icon: "/baron/icons/stretch.svg",
+    sound: "primary" as const,
+    match: ["/student/break"],
+  },
 ];
 
 const isActive = (pathname: string, match: string[]) =>
