@@ -1,14 +1,14 @@
-import { ClassPreview } from "@/components/portal/ClassPreview";
-import { QuizResultsView } from "@/components/portal/QuizResultsView";
+import { BaronQuizResults } from "@/app/baron/quiz-results";
+import { EarlQuizResults } from "@/app/earl/quiz-results";
+import { ViscountQuizResults } from "@/app/viscount/quiz-results";
 import { requireRole } from "@/lib/portal/get-session";
 import { UserType } from "@/lib/types/users";
 
-const QuizResultsPage = async ({ params }: { params: Promise<{ day: string }> }) => {
+const QuizResultsPage = async () => {
   const session = await requireRole(UserType.STUDENT);
-  if (session.classTier !== "VISCOUNT") return <ClassPreview tier={session.classTier} />;
-  const { day } = await params;
-  if (day !== "24") return <QuizResultsView />;
-  return <QuizResultsView />;
+  if (session.classTier === "BARON") return <BaronQuizResults />;
+  if (session.classTier === "EARL") return <EarlQuizResults />;
+  return <ViscountQuizResults />;
 };
 
 export default QuizResultsPage;

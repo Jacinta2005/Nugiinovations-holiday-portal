@@ -41,7 +41,15 @@ const isActive = (pathname: string, item: NavItem) => {
   return matches.some((href) => (href === "/student" || href === "/tutor" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`)));
 };
 
-const NavLinks = ({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) => {
+const NavLinks = ({
+  items,
+  onNavigate,
+  onDark = false,
+}: {
+  items: NavItem[];
+  onNavigate?: () => void;
+  onDark?: boolean;
+}) => {
   const pathname = usePathname();
   return (
     <nav className="flex flex-col gap-1">
@@ -54,8 +62,9 @@ const NavLinks = ({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => 
             href={item.href}
             onClick={onNavigate}
             className={cn(
-              "flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium text-muted",
-              active && "bg-primary-soft font-semibold text-primary",
+              "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium",
+              onDark ? "text-white/75 hover:bg-white/10" : "text-muted hover:bg-primary-wash",
+              active && "bg-gold font-semibold text-ink hover:bg-gold",
             )}
           >
             <Icon className="size-4" />
@@ -79,26 +88,28 @@ const SidebarBody = ({
   const profile = classProfiles[user.classTier];
   const roleLabel = user.role === "TUTOR" ? "Tutor" : user.role === "ADMIN" ? "Admin" : "Student";
   return (
-    <div className="flex h-full flex-col">
-      <Logo />
-      <div className="mt-6 rounded-2xl bg-white px-4 py-3 shadow-card">
-        <p className="text-[10px] font-bold tracking-[0.14em] text-subtle">
+    <div className="flex h-full flex-col text-white">
+      <div className="rounded-2xl bg-white px-3 py-2">
+        <Logo className="h-8 max-w-full" />
+      </div>
+      <div className="mt-6 px-2">
+        <p className="text-[10px] font-bold tracking-[0.14em] text-white/50">
           {user.role === "TUTOR" ? "TUTOR WORKSPACE" : "YOUR CLASS"}
         </p>
-        <p className="mt-1 font-display text-base font-semibold text-ink">{profile.label}</p>
-        <p className="text-xs text-muted">
+        <p className="mt-1 font-display text-base font-semibold text-white">{profile.label}</p>
+        <p className="text-xs text-white/65">
           {user.role === "TUTOR" ? "Holiday programme" : `${profile.agesLabel} · ${roleLabel}`}
         </p>
       </div>
-      <div className="mt-4">
-        <NavLinks items={nav} onNavigate={onNavigate} />
+      <div className="mt-5">
+        <NavLinks items={nav} onNavigate={onNavigate} onDark />
       </div>
       <div className="mt-auto pt-6">
-        <div className="rounded-2xl bg-cream px-4 py-3 text-sm text-cream-ink">
+        <div className="rounded-2xl bg-white/10 px-4 py-3 text-sm text-white">
           <p className="font-semibold">A little every day.</p>
-          <p className="mt-1 text-xs leading-5">Small steps today. Big discoveries tomorrow.</p>
+          <p className="mt-1 text-xs leading-5 text-white/75">Small steps today. Big discoveries tomorrow.</p>
         </div>
-        <p className="mt-4 px-1 text-xs text-subtle">
+        <p className="mt-4 px-1 text-xs text-white/50">
           {user.role === "TUTOR" ? "Need a hand? The programme team can help." : "Need a hand? Ask your tutor."}
         </p>
       </div>
@@ -165,7 +176,7 @@ export const AppShell = ({
   return (
     <div className={cn("min-h-screen bg-canvas text-ink", user.classTier === "BARON" && "text-[17px]")} data-class={user.classTier.toLowerCase()}>
       <div className="lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
-        <aside className="sticky top-0 hidden h-screen overflow-y-auto px-4 py-5 lg:block">
+        <aside className="sticky top-0 hidden h-screen overflow-y-auto bg-ink px-4 py-5 lg:block">
           <SidebarBody user={user} nav={nav} />
         </aside>
         <div className="min-w-0">
@@ -186,9 +197,9 @@ export const AppShell = ({
       <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-40 bg-ink/30 lg:hidden" />
-          <Dialog.Content className="fixed inset-y-0 left-0 z-50 w-[280px] bg-canvas p-4 shadow-card lg:hidden">
+          <Dialog.Content className="fixed inset-y-0 left-0 z-50 w-[280px] bg-ink p-4 shadow-card lg:hidden">
             <Dialog.Title className="sr-only">Navigation</Dialog.Title>
-            <button type="button" className="absolute top-4 right-4" onClick={() => setMenuOpen(false)} aria-label="Close navigation">
+            <button type="button" className="absolute top-4 right-4 text-white" onClick={() => setMenuOpen(false)} aria-label="Close navigation">
               <X className="size-5" />
             </button>
             <SidebarBody user={user} nav={nav} onNavigate={() => setMenuOpen(false)} />
@@ -201,7 +212,7 @@ export const AppShell = ({
           const Icon = icons[item.icon];
           const active = isActive(pathname, item);
           return (
-            <Link key={item.href} href={item.href} className={cn("flex flex-col items-center gap-1 rounded-xl py-1 text-[11px] font-semibold text-muted", active && "text-primary")}>
+            <Link key={item.href} href={item.href} className={cn("flex flex-col items-center gap-1 rounded-xl py-1 text-[11px] font-semibold text-muted", active && "bg-gold text-ink")}>
               <Icon className="size-5" />
               {item.label}
             </Link>

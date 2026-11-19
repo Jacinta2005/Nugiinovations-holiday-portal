@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fredoka, Lato, Nunito } from "next/font/google";
+import { Fredoka, Lato, Nunito, Quicksand } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster } from "@/components/ui/Toaster";
@@ -81,6 +81,12 @@ const nunito = Nunito({
   variable: "--font-nunito",
 });
 
+const quicksand = Quicksand({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-quicksand",
+});
+
 export const metadata: Metadata = {
   title: "Student Holiday Lesson Portal",
   description: "Nugi Innovations holiday programme for Baron, Viscount and Earl classes.",
@@ -94,7 +100,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full" data-scroll-behavior="smooth">
       <body
-        className={`${euclidCircularA.variable} ${lato.variable} ${fredoka.variable} ${nunito.variable} antialiased min-h-full`}
+        className={`${euclidCircularA.variable} ${lato.variable} ${fredoka.variable} ${nunito.variable} ${quicksand.variable} ${quicksand.className} antialiased min-h-full`}
       >
         <ErrorBoundaryWrapper>
           <QueryProvider>

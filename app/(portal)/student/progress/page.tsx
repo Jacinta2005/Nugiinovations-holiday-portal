@@ -1,5 +1,5 @@
-import { ClassPreview } from "@/components/portal/ClassPreview";
-import { ProgressView } from "@/components/portal/ProgressView";
+import { EarlProgress } from "@/app/earl/progress";
+import { ViscountProgress } from "@/app/viscount/progress";
 import { BaronProgressView } from "@/components/baron/BaronScreens";
 import { requireRole } from "@/lib/portal/get-session";
 import { getActiveBaronChild } from "@/lib/portal/baron-session";
@@ -11,8 +11,8 @@ const ProgressPage = async () => {
     const child = await getActiveBaronChild();
     return <BaronProgressView child={child} />;
   }
-  if (session.classTier !== "VISCOUNT") return <ClassPreview tier={session.classTier} />;
-  return <ProgressView />;
+  if (session.classTier === "EARL") return <EarlProgress />;
+  return <ViscountProgress />;
 };
 
 export default ProgressPage;

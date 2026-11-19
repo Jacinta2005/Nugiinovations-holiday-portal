@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { ClassPreview } from "@/components/portal/ClassPreview";
-import { DashboardView } from "@/components/portal/DashboardView";
+import { EarlOverview } from "@/app/earl/overview";
+import { ViscountOverview } from "@/app/viscount/overview";
 import { BaronHomeView } from "@/components/baron/BaronHomeView";
 import { requireRole } from "@/lib/portal/get-session";
 import { baronChildCookie, getActiveBaronChild } from "@/lib/portal/baron-session";
@@ -17,8 +17,8 @@ const StudentDashboardPage = async () => {
     return <BaronHomeView child={child} />;
   }
 
-  if (session.classTier !== "VISCOUNT") return <ClassPreview tier={session.classTier} />;
-  return <DashboardView user={session} />;
+  if (session.classTier === "EARL") return <EarlOverview />;
+  return <ViscountOverview user={session} />;
 };
 
 export default StudentDashboardPage;
