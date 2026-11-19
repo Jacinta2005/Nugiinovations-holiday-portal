@@ -8,7 +8,7 @@ import { useBaronLearning } from "@/components/baron/BaronLearningState";
 import {
   BaronPrimaryButton,
   BaronSecondaryButton,
-  BaronSpeakerButton,
+  BaronHeaderActions,
   BaronTaskNarrator,
 } from "@/components/baron/BaronControls";
 import { Pixel } from "@/components/baron/Pixel";
@@ -121,9 +121,7 @@ export const BaronTreasureView = ({ child }: { child: BaronChild }) => {
         <h1 className="pointer-events-none absolute inset-x-0 text-center baron-display text-2xl font-semibold text-[var(--baron-midnight)] md:text-[28px]">
           My treasures
         </h1>
-        <div className="relative z-10 ml-auto">
-          <BaronSpeakerButton />
-        </div>
+        <BaronHeaderActions className="relative z-10 ml-auto" />
         <BaronTaskNarrator text={speakText} onceKey={`my-treasures::${child.id}::${tab}`} />
       </div>
 

@@ -13,7 +13,7 @@ import {
   BaronPageHeader,
   BaronPrimaryButton,
   BaronSecondaryButton,
-  BaronSpeakerButton,
+  BaronHeaderActions,
   BaronTaskNarrator,
   ProgressStep,
 } from "@/components/baron/BaronControls";
@@ -352,9 +352,7 @@ export const TapComputerView = () => {
         <h1 className="pointer-events-none absolute inset-x-0 text-center baron-display text-2xl font-semibold text-[var(--baron-midnight)] md:text-[28px]">
           Tap the Computer
         </h1>
-        <div className="relative z-10 ml-auto">
-          <BaronSpeakerButton />
-        </div>
+        <BaronHeaderActions className="relative z-10 ml-auto" />
         <BaronTaskNarrator text={prompt} onceKey="tap-the-computer" />
       </div>
 

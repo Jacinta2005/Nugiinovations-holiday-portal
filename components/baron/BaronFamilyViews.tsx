@@ -7,7 +7,7 @@ import { clearBaronChild, selectBaronChild, signOut } from "@/lib/portal/actions
 import { avatarChoices, colourChoices, stagePath } from "@/lib/portal/baron-curriculum";
 import { useBaronFamily } from "@/components/baron/BaronFamilyState";
 import { useBaronLearning } from "@/components/baron/BaronLearningState";
-import { BaronPageHeader, BaronPrimaryButton, BaronSecondaryButton, BaronSpeakerButton } from "@/components/baron/BaronControls";
+import { BaronPageHeader, BaronPrimaryButton, BaronSecondaryButton, BaronHeaderActions } from "@/components/baron/BaronControls";
 import { Pixel } from "@/components/baron/Pixel";
 import { playBaronSfx, unlockBaronAudio } from "@/lib/portal/baron-audio";
 import { cn } from "@/lib/utils";
@@ -53,9 +53,10 @@ export const WhoPlayingView = () => {
         <h1 className="pointer-events-none absolute inset-x-0 text-center baron-display text-2xl font-semibold text-[var(--baron-midnight)] md:text-[28px]">
           Who&apos;s playing?
         </h1>
-        <div className="relative z-10 ml-auto">
-          <BaronSpeakerButton text="Who's playing? Pick your explorer. Grown-ups can edit or remove a child." />
-        </div>
+        <BaronHeaderActions
+          className="relative z-10 ml-auto"
+          speakerText="Who's playing? Pick your explorer. Grown-ups can edit or remove a child."
+        />
       </div>
 
       {/* Profile cards */}

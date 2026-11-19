@@ -7,7 +7,7 @@ import { useBaronLearning } from "@/components/baron/BaronLearningState";
 import {
   BaronPrimaryButton,
   BaronSecondaryButton,
-  BaronSpeakerButton,
+  BaronHeaderActions,
   BaronTaskNarrator,
 } from "@/components/baron/BaronControls";
 import { Pixel } from "@/components/baron/Pixel";
@@ -181,9 +181,7 @@ export const KeyboardCoveScreen = () => {
         <h1 className="pointer-events-none absolute inset-x-0 text-center baron-display text-2xl font-semibold text-[var(--baron-midnight)] md:text-[28px]">
           {title}
         </h1>
-        <div className="relative z-10 ml-auto">
-          <BaronSpeakerButton />
-        </div>
+        <BaronHeaderActions className="relative z-10 ml-auto" />
         <BaronTaskNarrator text={prompt} onceKey={`find-${task}`} />
       </div>
 
@@ -324,7 +322,7 @@ export const SafetyGardenScreen = () => {
             <img src="/baron/icons/star.svg" alt="" className="size-6" />
             {progress.stars}
           </div>
-          <BaronSpeakerButton />
+          <BaronHeaderActions />
         </div>
       </div>
       <div className="relative z-10 mx-auto flex w-full max-w-xl flex-col items-center gap-5 rounded-[28px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-paper)] p-6">
@@ -436,7 +434,7 @@ const PracticeChrome = ({
           <img src="/baron/icons/star.svg" alt="" className="size-6" />
           {stars}
         </div>
-        <BaronSpeakerButton />
+        <BaronHeaderActions />
       </div>
       <div className="flex flex-1 flex-col items-center rounded-[28px] border-2 border-[var(--baron-midnight)] bg-[var(--baron-paper)]/95 p-4 md:p-6">
         {children}

@@ -23,7 +23,7 @@ import {
   BaronPageHeader,
   BaronPrimaryButton,
   BaronSecondaryButton,
-  BaronSpeakerButton,
+  BaronHeaderActions,
   BaronTaskNarrator,
   ProgressStep,
 } from "@/components/baron/BaronControls";
@@ -266,9 +266,7 @@ export const BaronCreationsView = ({ child }: { child: BaronChild }) => {
         <h1 className="pointer-events-none absolute inset-x-0 text-center baron-display text-2xl font-semibold text-[var(--baron-midnight)] md:text-[28px]">
           My creations
         </h1>
-        <div className="relative z-10 ml-auto">
-          <BaronSpeakerButton />
-        </div>
+        <BaronHeaderActions className="relative z-10 ml-auto" />
         <BaronTaskNarrator text={speakText} onceKey={`my-creations::${child.id}`} />
       </div>
 
@@ -531,7 +529,7 @@ export const BaronSettingsView = () => {
         >
           Grown-ups
         </Link>
-        <BaronSpeakerButton />
+        <BaronHeaderActions />
       </div>
 
       <BaronTaskNarrator
@@ -1045,9 +1043,7 @@ export const BaronWelcomeBackView = ({ child }: { child: BaronChild }) => {
         <h1 className="pointer-events-none absolute inset-x-0 text-center baron-display text-2xl font-semibold text-[var(--baron-midnight)] md:text-[28px]">
           Welcome back!
         </h1>
-        <div className="relative z-10 ml-auto">
-          <BaronSpeakerButton />
-        </div>
+        <BaronHeaderActions className="relative z-10 ml-auto" />
         <BaronTaskNarrator text={speakText} onceKey={`welcome-back::${child.id}`} />
       </div>
 
