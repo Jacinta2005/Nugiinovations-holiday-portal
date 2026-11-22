@@ -35,7 +35,7 @@ export const DashboardView = ({ user }: { user: SessionUser }) => {
           <Button href={inProgress ? "/student/lessons/24" : "/student/lessons/24/quiz/results"} variant="inverse">
             {inProgress ? "Continue Today's Lesson" : "Review today's quiz"} <ArrowRight className="size-4" />
           </Button>
-          <p className="text-sm text-white/80">Read → Practise → 5-question quiz</p>
+          <p className="text-sm text-white/80">Read → Practice → 5-question quiz</p>
         </div>
       </section>
 
