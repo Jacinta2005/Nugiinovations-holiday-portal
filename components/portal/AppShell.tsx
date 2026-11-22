@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   BookOpen,
+  ChevronsUpDown,
   ClipboardList,
   FileCheck2,
   Home,
@@ -107,6 +108,9 @@ const SidebarBody = ({
           <p className="font-semibold">A little every day.</p>
           <p className="mt-1 text-xs leading-5 text-white/75">Small steps today. Big discoveries tomorrow.</p>
         </div>
+        <div className="mt-3">
+          <ProfileMenu user={user} variant="sidebar" onNavigate={onNavigate} />
+        </div>
         <p className="mt-4 px-1 text-xs text-white/50">
           {user.role === "TUTOR" ? "Need a hand? The programme team can help." : "Need a hand? Ask your tutor."}
         </p>
@@ -115,34 +119,89 @@ const SidebarBody = ({
   );
 };
 
-const ProfileMenu = ({ user }: { user: SessionUser }) => {
+const ProfileMenu = ({
+  user,
+  variant = "header",
+  onNavigate,
+}: {
+  user: SessionUser;
+  variant?: "header" | "sidebar";
+  onNavigate?: () => void;
+}) => {
   const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
   const profile = classProfiles[user.classTier];
+  const subtitle = user.role === "TUTOR" ? "Class tutor" : profile.label;
+  const inSidebar = variant === "sidebar";
+
+  // Close the menu when clicking anywhere else or pressing Escape.
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  const close = () => {
+    setOpen(false);
+    onNavigate?.();
+  };
+
   return (
-    <div className="relative">
-      <button type="button" className="flex items-center gap-3" onClick={() => setOpen((value) => !value)} aria-expanded={open}>
-        <span className="hidden text-right sm:block">
-          <span className="block text-sm font-semibold text-ink">{user.name}</span>
-          <span className="block text-xs text-muted">{user.role === "TUTOR" ? "Class tutor" : profile.label}</span>
-        </span>
-        <Avatar initials={user.initials} />
-      </button>
+    <div ref={ref} className="relative">
+      {inSidebar ? (
+        <button
+          type="button"
+          className="flex w-full items-center gap-3 rounded-2xl bg-white/10 px-3 py-2.5 text-left text-white hover:bg-white/15"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+        >
+          <Avatar initials={user.initials} className="bg-gold text-ink" />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold">{user.name}</span>
+            <span className="block truncate text-xs text-white/65">{subtitle}</span>
+          </span>
+          <ChevronsUpDown className="size-4 shrink-0 text-white/60" />
+        </button>
+      ) : (
+        <button type="button" className="flex items-center gap-3" onClick={() => setOpen((value) => !value)} aria-expanded={open}>
+          <span className="hidden text-right sm:block">
+            <span className="block text-sm font-semibold text-ink">{user.name}</span>
+            <span className="block text-xs text-muted">{subtitle}</span>
+          </span>
+          <Avatar initials={user.initials} />
+        </button>
+      )}
       {open ? (
-        <div className="absolute top-14 right-0 z-30 w-64 rounded-card border border-line bg-white p-3 shadow-card">
+        <div
+          className={cn(
+            "absolute z-30 rounded-card border border-line bg-white p-3 text-ink shadow-card",
+            inSidebar ? "bottom-full left-0 mb-2 w-full" : "top-14 right-0 w-64",
+          )}
+        >
           <div className="flex items-center gap-3 px-2 py-2">
             <Avatar initials={user.initials} />
             <span>
               <span className="block text-sm font-semibold">{user.name}</span>
-              <span className="block text-xs text-muted">{user.role === "TUTOR" ? "Class tutor" : profile.label}</span>
+              <span className="block text-xs text-muted">{subtitle}</span>
             </span>
           </div>
           {user.role === "STUDENT" ? (
-            <Link href="/student/profile" className="block rounded-xl px-3 py-2 text-sm font-semibold text-primary" onClick={() => setOpen(false)}>
+            <Link href="/student/profile" className="block rounded-xl px-3 py-2 text-sm font-semibold text-primary hover:bg-primary-wash" onClick={close}>
               My profile
             </Link>
           ) : null}
           <form action={signOut}>
-            <button type="submit" className="block w-full rounded-xl px-3 py-2 text-left text-sm font-semibold text-primary">
+            <button type="submit" className="block w-full rounded-xl px-3 py-2 text-left text-sm font-semibold text-primary hover:bg-primary-wash">
               Sign out
             </button>
           </form>
@@ -173,18 +232,20 @@ export const AppShell = ({
 
   return (
     <div className={cn("min-h-screen bg-canvas text-ink", user.classTier === "BARON" && "text-[17px]")} data-class={user.classTier.toLowerCase()}>
-      <div className="lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
-        <aside className="sticky top-0 hidden h-screen overflow-y-auto bg-ink px-4 py-5 lg:block">
+      {/* On large screens the sidebar and the page content scroll separately,
+          so scrolling over the sidebar never moves the page. */}
+      <div className="lg:grid lg:h-screen lg:grid-cols-[248px_minmax(0,1fr)] lg:overflow-hidden">
+        <aside className="hidden h-screen overflow-y-auto overscroll-contain bg-ink px-4 py-5 lg:block">
           <SidebarBody user={user} nav={nav} />
         </aside>
-        <div className="min-w-0">
-          <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line/80 bg-canvas/95 px-4 py-3 backdrop-blur md:px-6 lg:px-8">
+        <div className="min-w-0 lg:h-screen lg:overflow-y-auto">
+          {/* Top bar is only for phones and tablets; on large screens the sidebar has the logo and profile. */}
+          <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line/80 bg-canvas/95 px-4 py-3 backdrop-blur md:px-6 lg:hidden">
             <div className="flex items-center gap-3">
-              <button type="button" className="hidden size-10 place-items-center rounded-xl border border-line bg-white md:grid lg:hidden" onClick={() => setMenuOpen(true)} aria-label="Open navigation">
+              <button type="button" className="hidden size-10 place-items-center rounded-xl border border-line bg-white md:grid" onClick={() => setMenuOpen(true)} aria-label="Open navigation">
                 <Menu className="size-5" />
               </button>
-              <Logo src="/NI_Blue.png" className="h-9 lg:hidden" />
-              <p className="hidden text-sm text-muted lg:block">{portalLabel}</p>
+              <Logo src="/NI_Blue.png" className="h-9" />
             </div>
             <ProfileMenu user={user} />
           </header>
