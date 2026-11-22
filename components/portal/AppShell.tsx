@@ -89,9 +89,7 @@ const SidebarBody = ({
   const roleLabel = user.role === "TUTOR" ? "Tutor" : user.role === "ADMIN" ? "Admin" : "Student";
   return (
     <div className="flex h-full flex-col text-white">
-      <div className="rounded-2xl bg-white px-3 py-2">
-        <Logo className="h-8 max-w-full" />
-      </div>
+      <Logo src="/NI.png" className="h-10 max-w-full" />
       <div className="mt-6 px-2">
         <p className="text-[10px] font-bold tracking-[0.14em] text-white/50">
           {user.role === "TUTOR" ? "TUTOR WORKSPACE" : "YOUR CLASS"}
@@ -185,7 +183,7 @@ export const AppShell = ({
               <button type="button" className="hidden size-10 place-items-center rounded-xl border border-line bg-white md:grid lg:hidden" onClick={() => setMenuOpen(true)} aria-label="Open navigation">
                 <Menu className="size-5" />
               </button>
-              <Logo className="h-9 lg:hidden" />
+              <Logo src="/NI_Blue.png" className="h-9 lg:hidden" />
               <p className="hidden text-sm text-muted lg:block">{portalLabel}</p>
             </div>
             <ProfileMenu user={user} />
