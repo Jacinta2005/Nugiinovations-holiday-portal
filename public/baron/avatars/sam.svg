@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="160" height="160" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Avatar portrait">
+<rect x="1" y="1" width="158" height="158" rx="35" fill="#FFD6C1"/>
+<rect x="1" y="1" width="158" height="158" rx="35" stroke="#263451" stroke-width="2"/>
+<ellipse id="Hair" cx="80" cy="78.4" rx="51.2" ry="56" fill="#263451"/>
+<circle id="Hair bun" cx="28.8" cy="41.6" r="19.2" fill="#263451"/>
+<circle id="Hair bun_2" cx="134.4" cy="41.6" r="19.2" fill="#263451"/>
+<ellipse id="Face" cx="80" cy="85.6" rx="36.8" ry="37.6" fill="#FFD6C1"/>
+<ellipse id="Eye" cx="63.8" cy="80.8" rx="3" ry="4" fill="#263451"/>
+<ellipse id="Eye_2" cx="94.2" cy="80.8" rx="3" ry="4" fill="#263451"/>
+<path id="Smile" d="M68.8 100.8C76.8 113.6 84.8 113.6 92.8 100.8" stroke-width="2.5" stroke-linecap="round" stroke="#263451"/>
+</g>
+</svg>
