@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { canAccessPath, homeForRole, parseSession } from "@/lib/portal/session";
+import { canAccessPath, homeForRole, homeForSession, parseSession } from "@/lib/portal/session";
 
 const publicPaths = ["/login", "/register", "/forgot-password", "/reset-password", "/onboard"];
 
@@ -16,7 +16,7 @@ export const middleware = (request: NextRequest) => {
 
   if (session && (pathname === "/" || pathname === "/login" || pathname === "/onboard")) {
     const url = request.nextUrl.clone();
-    url.pathname = homeForRole(session.role);
+    url.pathname = homeForSession(session);
     return NextResponse.redirect(url);
   }
 
@@ -42,5 +42,5 @@ export const middleware = (request: NextRequest) => {
 };
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|brand|screenshots|assets|fonts|api).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|brand|baron|screenshots|assets|fonts|api).*)"],
 };

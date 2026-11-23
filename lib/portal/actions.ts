@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { authenticate } from "@/lib/portal/accounts";
 import { sessionCookie } from "@/lib/portal/get-session";
-import { homeForRole, serializeSession } from "@/lib/portal/session";
+import { homeForSession, serializeSession } from "@/lib/portal/session";
 
 export type SignInState = { error: string };
 
@@ -27,11 +27,33 @@ export const signIn = async (_prev: SignInState, formData: FormData): Promise<Si
     path: "/",
     maxAge: 60 * 60 * 24 * 14,
   });
-  redirect(homeForRole(session.role));
+  redirect(homeForSession(session));
 };
 
 export const signOut = async () => {
+  const { baronChildCookie } = await import("@/lib/portal/baron-session");
   const jar = await cookies();
   jar.delete(sessionCookie);
+  jar.delete(baronChildCookie);
   redirect("/login");
+};
+
+export const selectBaronChild = async (childId: string) => {
+  const { baronChildCookie } = await import("@/lib/portal/baron-session");
+  const jar = await cookies();
+  jar.set(baronChildCookie, childId, {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 14,
+  });
+  // Returning session greeting before home / lesson
+  redirect("/student/welcome-back");
+};
+
+/** Clears the active Baron child cookie after remove/edit flows. */
+export const clearBaronChild = async () => {
+  const { baronChildCookie } = await import("@/lib/portal/baron-session");
+  const jar = await cookies();
+  jar.delete(baronChildCookie);
 };
