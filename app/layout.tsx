@@ -7,6 +7,10 @@ import { QueryProvider } from "@/lib/providers/QueryProvider";
 import { AuthProvider } from "@/lib/providers/AuthProvider";
 import { ErrorBoundaryWrapper } from "@/components/wrappers/ErrorBoundaryWrapper";
 
+const quicksand = localFont({
+  src: "../fonts/Quicksand-latin.woff2",
+  weight: "400 700",
+  display: "swap",
 const euclidCircularA = localFont({
   src: [
     {

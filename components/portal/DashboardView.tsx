@@ -23,28 +23,31 @@ export const DashboardView = ({ user }: { user: SessionUser }) => {
         title={`Ready for a little discovery, ${firstName(user.name)}?`}
         subtitle="Day 24 of 365 · Viscount Class · Your next step is a small one."
       />
-      <section className="rounded-[24px] bg-hero px-5 py-6 text-white md:px-8 md:py-8">
+      <section className="rounded-[24px] bg-[#e7f2ff] px-5 py-6 text-ink md:px-8 md:py-8">
         <div className="flex items-start justify-between gap-3">
-          <p className="text-[11px] font-bold tracking-[0.16em] text-white/80">TODAY&apos;S LEARNING</p>
-          <Badge tone="inverse">{inProgress ? "In progress" : "Complete"}</Badge>
+          <p className="text-[11px] font-bold tracking-[0.16em] text-[#2457c5]">TODAY&apos;S LEARNING</p>
+          <Badge className="bg-white text-[#2457c5]">{inProgress ? "In progress" : "Complete"}</Badge>
         </div>
         <h2 className="mt-4 max-w-xl font-display text-3xl font-semibold md:text-4xl">Work smarter with Word shortcut keys</h2>
-        <p className="mt-3 text-sm text-white/75">Microsoft Word · Week 4 · Day 24 · 15 minutes</p>
-        <p className="mt-2 max-w-xl text-sm text-white/90">Copy, paste and undo. Three little shortcuts for your next big idea.</p>
+        <p className="mt-3 text-sm text-muted">Microsoft Word · Week 4 · Day 24 · 15 minutes</p>
+        <p className="mt-2 max-w-xl text-sm text-ink">Copy, paste and undo. Three little shortcuts for your next big idea.</p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Button href={inProgress ? "/student/lessons/24" : "/student/lessons/24/quiz/results"} variant="inverse">
+          <Button
+            href={inProgress ? "/student/lessons/24" : "/student/lessons/24/quiz/results"}
+            className="bg-[#3b6fe0] text-white hover:bg-[#2f62cc]"
+          >
             {inProgress ? "Continue Today's Lesson" : "Review today's quiz"} <ArrowRight className="size-4" />
           </Button>
-          <p className="text-sm text-white/80">Read → Practice → 5-question quiz</p>
+          <p className="text-sm text-muted">Read → Practice → 5-question quiz</p>
         </div>
       </section>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-3">
-        <Card className="bg-primary-wash">
+        <Card className="border-[#e3eef9] bg-[#e7f2ff]">
           <p className="text-sm text-muted">Your journey</p>
-          <p className="mt-2 font-display text-3xl font-semibold text-primary">{state.journey}</p>
+          <p className="mt-2 font-display text-3xl font-semibold text-[#2457c5]">{state.journey}</p>
           <div className="mt-4">
-            <ProgressBar value={state.lessonsComplete === 23 ? 6 : 7} label="Year progress" />
+            <ProgressBar value={state.lessonsComplete === 23 ? 6 : 7} tone="blue" label="Year progress" />
           </div>
           <p className="mt-3 text-sm text-muted">Lessons complete. Keep going!</p>
         </Card>
@@ -74,7 +77,7 @@ export const DashboardView = ({ user }: { user: SessionUser }) => {
 
       <div className="mt-8 mb-4 flex items-end justify-between gap-3">
         <h2 className="font-display text-2xl font-semibold">Your learning adventure</h2>
-        <Link href="/student/learning" className="text-sm font-semibold text-primary">
+        <Link href="/student/learning" className="text-sm font-semibold text-[#2457c5]">
           View curriculum →
         </Link>
       </div>
@@ -90,8 +93,8 @@ export const DashboardView = ({ user }: { user: SessionUser }) => {
         ))}
       </div>
 
-      <div className="mt-4 rounded-card bg-primary-wash px-5 py-4">
-        <p className="text-sm font-semibold text-primary">Day 365 · Year in Review</p>
+      <div className="mt-4 rounded-card bg-[#e7f2ff] px-5 py-4">
+        <p className="text-sm font-semibold text-[#2457c5]">Day 365 · Year in Review</p>
         <p className="mt-1 text-sm text-muted">Look back at everything you&apos;ve learned and celebrate your own journey.</p>
       </div>
 
@@ -112,11 +115,11 @@ export const DashboardView = ({ user }: { user: SessionUser }) => {
                 <span>
                   {learner.rank} {learner.name}
                 </span>
-                <span className="font-semibold text-primary">{learner.points} pts</span>
+                <span className="font-semibold text-[#2457c5]">{learner.points} pts</span>
               </li>
             ))}
           </ol>
-          <Link href="/student/leaderboard" className="mt-4 inline-block text-sm font-semibold text-primary">
+          <Link href="/student/leaderboard" className="mt-4 inline-block text-sm font-semibold text-[#2457c5]">
             See your week →
           </Link>
         </Card>

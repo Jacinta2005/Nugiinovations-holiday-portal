@@ -46,10 +46,12 @@ const NavLinks = ({
   items,
   onNavigate,
   onDark = false,
+  accent = "gold",
 }: {
   items: NavItem[];
   onNavigate?: () => void;
   onDark?: boolean;
+  accent?: "gold" | "blue";
 }) => {
   const pathname = usePathname();
   return (
@@ -63,9 +65,10 @@ const NavLinks = ({
             href={item.href}
             onClick={onNavigate}
             className={cn(
-              "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium",
-              onDark ? "text-white/75 hover:bg-white/10" : "text-muted hover:bg-primary-wash",
-              active && "bg-gold font-semibold text-ink hover:bg-gold",
+              "flex items-center gap-3 rounded-xl px-3 py-2.5 lg:text-lg text-base font-medium",
+              onDark ? "text-white/75 hover:bg-white/10" : "text-muted hover:bg-[#e7f2ff]",
+              active && accent === "gold" && "bg-gold font-semibold text-ink hover:bg-gold",
+              active && accent === "blue" && "bg-[#3b6fe0] font-semibold text-white hover:bg-[#2f62cc]",
             )}
           >
             <Icon className="size-4" />
@@ -81,37 +84,39 @@ const SidebarBody = ({
   user,
   nav,
   onNavigate,
+  light = false,
 }: {
   user: SessionUser;
   nav: NavItem[];
   onNavigate?: () => void;
+  light?: boolean;
 }) => {
   const profile = classProfiles[user.classTier];
   const roleLabel = user.role === "TUTOR" ? "Tutor" : user.role === "ADMIN" ? "Admin" : "Student";
   return (
-    <div className="flex h-full flex-col text-white">
-      <Logo src="/NI.png" className="h-10 max-w-full" />
-      <div className="mt-6 px-2">
-        <p className="text-[10px] font-bold tracking-[0.14em] text-white/50">
+    <div className={cn("flex h-full flex-col", light ? "text-ink" : "text-white")}>
+      <Logo src={light ? "/NI_Blue.png" : "/NI.png"} className="h-10 max-w-full" />
+      {/* <div className="mt-6 px-2">
+        <p className={cn("text-[10px] font-bold tracking-[0.14em]", light ? "text-[#3b6fe0]" : "text-white/50")}>
           {user.role === "TUTOR" ? "TUTOR WORKSPACE" : "YOUR CLASS"}
         </p>
-        <p className="mt-1 font-display text-base font-semibold text-white">{profile.label}</p>
-        <p className="text-xs text-white/65">
+        <p className={cn("mt-1 font-display text-base font-semibold", light ? "text-ink" : "text-white")}>{profile.label}</p>
+        <p className={cn("text-xs", light ? "text-muted" : "text-white/65")}>
           {user.role === "TUTOR" ? "Holiday programme" : `${profile.agesLabel} · ${roleLabel}`}
         </p>
-      </div>
-      <div className="mt-5">
-        <NavLinks items={nav} onNavigate={onNavigate} onDark />
+      </div> */}
+      <div className="mt-8 text-base">
+        <NavLinks items={nav} onNavigate={onNavigate} onDark={!light} accent={light ? "blue" : "gold"} />
       </div>
       <div className="mt-auto pt-6">
-        <div className="rounded-2xl bg-white/10 px-4 py-3 text-sm text-white">
+        {/* <div className={cn("rounded-2xl px-4 py-3 text-sm", light ? "bg-[#e7f2ff] text-ink" : "bg-white/10 text-white")}>
           <p className="font-semibold">A little every day.</p>
-          <p className="mt-1 text-xs leading-5 text-white/75">Small steps today. Big discoveries tomorrow.</p>
-        </div>
+          <p className={cn("mt-1 text-xs leading-5", light ? "text-muted" : "text-white/75")}>Small steps today. Big discoveries tomorrow.</p>
+        </div> */}
         <div className="mt-3">
-          <ProfileMenu user={user} variant="sidebar" onNavigate={onNavigate} />
+          <ProfileMenu user={user} variant="sidebar" light={light} onNavigate={onNavigate} />
         </div>
-        <p className="mt-4 px-1 text-xs text-white/50">
+        <p className={cn("mt-4 px-1 text-xs", light ? "text-subtle" : "text-white/50")}>
           {user.role === "TUTOR" ? "Need a hand? The programme team can help." : "Need a hand? Ask your tutor."}
         </p>
       </div>
@@ -122,10 +127,12 @@ const SidebarBody = ({
 const ProfileMenu = ({
   user,
   variant = "header",
+  light = false,
   onNavigate,
 }: {
   user: SessionUser;
   variant?: "header" | "sidebar";
+  light?: boolean;
   onNavigate?: () => void;
 }) => {
   const [open, setOpen] = useState(false);
@@ -161,16 +168,19 @@ const ProfileMenu = ({
       {inSidebar ? (
         <button
           type="button"
-          className="flex w-full items-center gap-3 rounded-2xl bg-white/10 px-3 py-2.5 text-left text-white hover:bg-white/15"
+          className={cn(
+            "flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left",
+            light ? "bg-[#e7f2ff] text-ink hover:bg-[#dcecff]" : "bg-white/10 text-white hover:bg-white/15",
+          )}
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
         >
-          <Avatar initials={user.initials} className="bg-gold text-ink" />
+          <Avatar initials={user.initials} className={light ? "bg-[#3b6fe0] text-white" : "bg-gold text-ink"} />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold">{user.name}</span>
-            <span className="block truncate text-xs text-white/65">{subtitle}</span>
+            <span className={cn("block truncate text-xs", light ? "text-muted" : "text-white/65")}>{subtitle}</span>
           </span>
-          <ChevronsUpDown className="size-4 shrink-0 text-white/60" />
+          <ChevronsUpDown className={cn("size-4 shrink-0", light ? "text-muted" : "text-white/60")} />
         </button>
       ) : (
         <button type="button" className="flex items-center gap-3" onClick={() => setOpen((value) => !value)} aria-expanded={open}>
@@ -229,18 +239,32 @@ export const AppShell = ({
   const [menuOpen, setMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const pathname = usePathname();
+  const light = user.role === "STUDENT" && user.classTier === "VISCOUNT";
 
   return (
-    <div className={cn("min-h-screen bg-canvas text-ink", user.classTier === "BARON" && "text-[17px]")} data-class={user.classTier.toLowerCase()}>
+    <div
+      className={cn("min-h-screen text-ink", light ? "bg-[#f4f8ff]" : "bg-canvas", user.classTier === "BARON" && "text-[17px]")}
+      data-class={user.classTier.toLowerCase()}
+    >
       {/* On large screens the sidebar and the page content scroll separately,
           so scrolling over the sidebar never moves the page. */}
-      <div className="lg:grid lg:h-screen lg:grid-cols-[248px_minmax(0,1fr)] lg:overflow-hidden">
-        <aside className="hidden h-screen overflow-y-auto overscroll-contain bg-ink px-4 py-5 lg:block">
-          <SidebarBody user={user} nav={nav} />
+      <div className="lg:grid lg:h-screen lg:grid-cols-[250px_minmax(0,1fr)] lg:overflow-hidden">
+        <aside
+          className={cn(
+            "hidden h-screen overflow-y-auto overscroll-contain px-4 py-5 lg:block",
+            light ? "border-r border-[#e3eef9] bg-white" : "bg-ink",
+          )}
+        >
+          <SidebarBody user={user} nav={nav} light={light} />
         </aside>
         <div className="min-w-0 lg:h-screen lg:overflow-y-auto">
           {/* Top bar is only for phones and tablets; on large screens the sidebar has the logo and profile. */}
-          <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line/80 bg-canvas/95 px-4 py-3 backdrop-blur md:px-6 lg:hidden">
+          <header
+            className={cn(
+              "sticky top-0 z-20 flex items-center justify-between gap-3 px-4 py-3 backdrop-blur md:px-6 lg:hidden",
+              light ? "border-b border-[#e3eef9] bg-[#f4f8ff]/95" : "border-b border-line/80 bg-canvas/95",
+            )}
+          >
             <div className="flex items-center gap-3">
               <button type="button" className="hidden size-10 place-items-center rounded-xl border border-line bg-white md:grid" onClick={() => setMenuOpen(true)} aria-label="Open navigation">
                 <Menu className="size-5" />
@@ -256,12 +280,12 @@ export const AppShell = ({
       <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-40 bg-ink/30 lg:hidden" />
-          <Dialog.Content className="fixed inset-y-0 left-0 z-50 w-[280px] bg-ink p-4 shadow-card lg:hidden">
+          <Dialog.Content className={cn("fixed inset-y-0 left-0 z-50 w-[280px] p-4 shadow-card lg:hidden", light ? "bg-white" : "bg-ink")}>
             <Dialog.Title className="sr-only">Navigation</Dialog.Title>
-            <button type="button" className="absolute top-4 right-4 text-white" onClick={() => setMenuOpen(false)} aria-label="Close navigation">
+            <button type="button" className={cn("absolute top-4 right-4", light ? "text-ink" : "text-white")} onClick={() => setMenuOpen(false)} aria-label="Close navigation">
               <X className="size-5" />
             </button>
-            <SidebarBody user={user} nav={nav} onNavigate={() => setMenuOpen(false)} />
+            <SidebarBody user={user} nav={nav} light={light} onNavigate={() => setMenuOpen(false)} />
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
@@ -271,7 +295,14 @@ export const AppShell = ({
           const Icon = icons[item.icon];
           const active = isActive(pathname, item);
           return (
-            <Link key={item.href} href={item.href} className={cn("flex flex-col items-center gap-1 rounded-xl py-1 text-[11px] font-semibold text-muted", active && "bg-gold text-ink")}>
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "flex flex-col items-center gap-1 rounded-xl py-1 text-[11px] font-semibold text-muted",
+                active && (light ? "bg-[#e7f2ff] text-[#2457c5]" : "bg-gold text-ink"),
+              )}
+            >
               <Icon className="size-5" />
               {item.label}
             </Link>
@@ -289,7 +320,7 @@ export const AppShell = ({
           <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 rounded-t-card bg-white p-5">
             <Dialog.Title className="font-display text-lg font-semibold">More</Dialog.Title>
             <div className="mt-4">
-              <NavLinks items={moreNav} onNavigate={() => setMoreOpen(false)} />
+              <NavLinks items={moreNav} onNavigate={() => setMoreOpen(false)} accent={light ? "blue" : "gold"} />
             </div>
             <form action={signOut} className="mt-3">
               <button type="submit" className="px-3 py-2 text-sm font-semibold text-primary">

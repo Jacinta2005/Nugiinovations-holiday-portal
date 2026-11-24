@@ -6,7 +6,7 @@ export const ProgressBar = ({
   label,
 }: {
   value: number;
-  tone?: "primary" | "success";
+  tone?: "primary" | "success" | "blue";
   label?: string;
 }) => {
   const safe = Math.max(0, Math.min(100, value));
@@ -19,7 +19,15 @@ export const ProgressBar = ({
       aria-valuemax={100}
       aria-label={label}
     >
-      <div className={cn("h-full rounded-full", tone === "success" ? "bg-success" : "bg-gold")} style={{ width: `${safe}%` }} />
+      <div
+        className={cn(
+          "h-full rounded-full",
+          tone === "success" && "bg-success",
+          tone === "blue" && "bg-[#3b6fe0]",
+          tone === "primary" && "bg-gold",
+        )}
+        style={{ width: `${safe}%` }}
+      />
     </div>
   );
 };
