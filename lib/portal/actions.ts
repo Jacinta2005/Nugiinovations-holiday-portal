@@ -4,8 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { authenticate } from "@/lib/portal/accounts";
 import { sessionCookie } from "@/lib/portal/get-session";
-import { classProfiles, homeForRole, serializeSession, type ClassTier } from "@/lib/portal/session";
-import { homeForSession, serializeSession } from "@/lib/portal/session";
+import { classProfiles, homeForSession, serializeSession, type ClassTier } from "@/lib/portal/session";
 
 export type SignInState = { error: string };
 
