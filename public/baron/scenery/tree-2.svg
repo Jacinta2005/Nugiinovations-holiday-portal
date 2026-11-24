@@ -1,0 +1,19 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="88" height="136" viewBox="0 0 88 136" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Journey / Tree scenery / 2" clip-path="url(#clip0_0_469)">
+<rect id="Trunk" x="40" y="48" width="16" height="88" rx="8" fill="#263451"/>
+<g id="Crown">
+<ellipse cx="44" cy="52" rx="44" ry="52" fill="#BCEBD5"/>
+<mask id="stroke0_0_469" fill="white">
+<path d="M88 52C88 80.7188 68.3005 104 44 104C19.6995 104 0 80.7188 0 52C0 23.2812 19.6995 0 44 0C68.3005 0 88 23.2812 88 52Z"/>
+</mask>
+<ellipse cx="44" cy="52" rx="44" ry="52" stroke-width="6" stroke="#263451" mask="url(#stroke0_0_469)"/>
+</g>
+<circle id="Fruit" cx="36" cy="44" r="12" fill="#FFDA78"/>
+<circle id="Fruit_2" cx="60" cy="76" r="12" fill="#FFD6C1"/>
+</g>
+<defs>
+<clipPath id="clip0_0_469">
+<rect width="88" height="136" fill="white"/>
+</clipPath>
+</defs>
+</svg>

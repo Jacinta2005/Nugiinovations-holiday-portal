@@ -1,0 +1,22 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="88" height="88" viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Avatar portrait">
+<rect x="2" y="2" width="76" height="76" rx="34" fill="#FFDA78"/>
+<rect x="2" y="2" width="76" height="76" rx="34" stroke="#263451" stroke-width="4"/>
+<ellipse id="Hair" cx="40" cy="39.2" rx="25.6" ry="28" fill="#263451"/>
+<ellipse id="Face" cx="40" cy="42.8" rx="18.4" ry="18.8" fill="#FFD6C1"/>
+<ellipse id="Eye" cx="33.4" cy="42.4" rx="3" ry="4" fill="#263451"/>
+<ellipse id="Eye_2" cx="48.6" cy="42.4" rx="3" ry="4" fill="#263451"/>
+<path id="Smile" d="M34.4 50.4C38.4 56.8 42.4 56.8 46.4 50.4" stroke-width="2.5" stroke-linecap="round" stroke="#263451"/>
+<g id="Selected check">
+<g clip-path="url(#clip0_0_405)">
+<rect x="56" y="56" width="32" height="32" rx="12" fill="#BCEBD5"/>
+<path id="Pictogram" d="M60 77.75L68.9091 90L88 62" stroke-width="2.5" stroke-linecap="round" stroke="#263451"/>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_405">
+<rect x="56" y="56" width="32" height="32" rx="12" fill="white"/>
+</clipPath>
+</defs>
+</svg>
