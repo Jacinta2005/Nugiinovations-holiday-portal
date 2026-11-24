@@ -1,10 +1,10 @@
-import { AuthFrame } from "@/components/portal/AuthFrame";
-import { LoginForm } from "@/components/portal/LoginForm";
+import type { Metadata } from "next";
+import { ClassPicker } from "@/components/portal/ClassPicker";
 
-const LoginPage = () => (
-  <AuthFrame>
-    <LoginForm />
-  </AuthFrame>
-);
+export const metadata: Metadata = {
+  title: "Holiday program portal",
+};
+
+const LoginPage = () => <ClassPicker />;
 
 export default LoginPage;

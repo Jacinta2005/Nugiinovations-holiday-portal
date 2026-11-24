@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import { Quicksand } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster } from "@/components/ui/Toaster";
 import { QueryProvider } from "@/lib/providers/QueryProvider";
 import { AuthProvider } from "@/lib/providers/AuthProvider";
 import { ErrorBoundaryWrapper } from "@/components/wrappers/ErrorBoundaryWrapper";
 
-const quicksand = Quicksand({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const quicksand = localFont({
+  src: "../fonts/Quicksand-latin.woff2",
+  weight: "400 700",
+  display: "swap",
   variable: "--font-quicksand",
 });
 
