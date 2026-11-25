@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fredoka, Lato, Nunito, Quicksand } from "next/font/google";
+import { Fredoka, Lato, Nunito } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster } from "@/components/ui/Toaster";
@@ -11,6 +11,9 @@ const quicksand = localFont({
   src: "../fonts/Quicksand-latin.woff2",
   weight: "400 700",
   display: "swap",
+  variable: "--font-quicksand",
+});
+
 const euclidCircularA = localFont({
   src: [
     {
@@ -83,12 +86,6 @@ const nunito = Nunito({
   subsets: ["latin"],
   weight: ["700", "800", "900"],
   variable: "--font-nunito",
-});
-
-const quicksand = Quicksand({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-quicksand",
 });
 
 export const metadata: Metadata = {
