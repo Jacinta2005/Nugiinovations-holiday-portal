@@ -28,12 +28,14 @@ export const signIn = async (_prev: SignInState, formData: FormData): Promise<Si
       error: `This sign-in is for ${chosen}. Your account is ${actual}. Go back to all classes and choose ${actual}.`,
     };
   }
+  // "Keep me signed in" ticked: stay signed in for 14 days. Unticked: signed out when the browser closes.
+  const remember = formData.get("remember") === "on";
   const jar = await cookies();
   jar.set(sessionCookie, serializeSession(session), {
     httpOnly: true,
     sameSite: "lax",
     path: "/",
-    maxAge: 60 * 60 * 24 * 14,
+    ...(remember ? { maxAge: 60 * 60 * 24 * 14 } : {}),
   });
   redirect(homeForSession(session));
 };
