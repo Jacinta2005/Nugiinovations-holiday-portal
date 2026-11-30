@@ -59,6 +59,40 @@
   }
 }
 
+/* Viscount learners read a step larger. The side nav sits outside this column. */
+.viscount-copy .text-sm {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.viscount-copy .text-lg {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+
+@keyframes streak-burn {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 1px #ffb703);
+  }
+  50% {
+    transform: scale(1.14);
+    filter: drop-shadow(0 0 7px #ff6d2c);
+  }
+}
+
+.streak-fire-active {
+  transform-origin: center bottom;
+  animation: streak-burn 1.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streak-fire-active {
+    animation: none;
+  }
+}
+
 /* Baron / Pixel Play — scoped so Viscount tokens stay untouched */
 [data-class="baron"] {
   --baron-blueberry: #b6c5ff;

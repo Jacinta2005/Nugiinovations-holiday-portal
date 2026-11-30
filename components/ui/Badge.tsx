@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
-const badgeStyles = cva("inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold", {
+const badgeStyles = cva("inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-semibold", {
   variants: {
     tone: {
       progress: "bg-warning-soft text-warning",

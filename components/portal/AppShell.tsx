@@ -262,7 +262,7 @@ export const AppShell = ({
           <header
             className={cn(
               "sticky top-0 z-20 flex items-center justify-between gap-3 px-4 py-3 backdrop-blur md:px-6 lg:hidden",
-              light ? "border-b border-[#e3eef9] bg-[#f4f8ff]/95" : "border-b border-line/80 bg-canvas/95",
+              light ? "border-b border-[#e3eef9] bg-[#f7f9fc]/95" : "border-b border-line/80 bg-canvas/95",
             )}
           >
             <div className="flex items-center gap-3">

@@ -1,21 +1,27 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Star } from "lucide-react";
 import { courses, leaderboard } from "@/lib/portal/content";
 import type { SessionUser } from "@/lib/portal/session";
+import { streakWindow } from "@/lib/portal/streak";
 import { useLearning } from "@/components/portal/LearningState";
 import { CourseCard } from "@/components/portal/CourseCard";
+import { StreakFireRow } from "@/components/portal/StreakFires";
 import { PageIntro, PortalFooter } from "@/components/portal/ClassPreview";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { Modal } from "@/components/ui/Modal";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 
 const firstName = (name: string) => name.split(" ")[0];
 
 export const DashboardView = ({ user }: { user: SessionUser }) => {
   const { state } = useLearning();
+  const [streakOpen, setStreakOpen] = useState(false);
+  const streak = streakWindow(state.earnedDates);
   const inProgress = state.day24 === "in-progress";
   return (
     <div>
@@ -38,65 +44,52 @@ export const DashboardView = ({ user }: { user: SessionUser }) => {
           >
             {inProgress ? "Continue Today's Lesson" : "Review today's quiz"} <ArrowRight className="size-4" />
           </Button>
-          <p className="text-sm text-muted">Read → Practice → 5-question quiz</p>
+          {/* <p className="text-sm text-muted">Read → Practice → 5-question quiz</p> */}
         </div>
       </section>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-3">
         <Card className="border-[#e3eef9] bg-[#e7f2ff]">
-          <p className="text-sm text-muted">Your journey</p>
+          <p className="text-base text-muted">Your journey</p>
           <p className="mt-2 font-display text-3xl font-semibold text-[#2457c5]">{state.journey}</p>
           <div className="mt-4">
             <ProgressBar value={state.lessonsComplete === 23 ? 6 : 7} tone="blue" label="Year progress" />
           </div>
-          <p className="mt-3 text-sm text-muted">Lessons complete. Keep going!</p>
+          <p className="mt-3 text-base text-muted">Lessons complete. Keep going!</p>
         </Card>
-        <Card>
-          <p className="text-sm text-muted">5-day streak</p>
-          <div className="mt-4 flex gap-2">
-            {["M", "T", "W", "T", "F", "S", "S"].map((day, index) => (
-              <span
-                key={`${day}-${index}`}
-                className={`grid size-8 place-items-center rounded-full text-xs font-semibold ${index < 5 ? "bg-success-soft text-success" : "bg-[#eef0f6] text-subtle"}`}
-              >
-                {index < 5 ? "✓" : day}
-              </span>
-            ))}
+        <button type="button" onClick={() => setStreakOpen(true)} className="rounded-card border border-line bg-white p-5 text-left shadow-card md:p-6">
+          <p className="text-base text-muted">{streak.progress}-day streak</p>
+          <div className="mt-4">
+            <StreakFireRow days={streak.days} />
           </div>
-          <p className="mt-4 text-sm text-muted">You showed up five days in a row.</p>
-        </Card>
+          <p className="mt-4 text-base text-muted">You showed up {streak.progress} days in a row. Tap to see how streaks work.</p>
+        </button>
         <Card>
-          <p className="text-sm text-muted">This week at a glance</p>
+          <p className="text-base text-muted">This week at a glance</p>
           <p className="mt-2 font-display text-xl font-semibold">Quiz average 85% · 2 quizzes</p>
           <Badge tone="progress" className="mt-3">
             1 assignment under review
           </Badge>
-          <p className="mt-3 text-sm text-muted">Your tutor will share feedback here.</p>
+          <p className="mt-3 text-base text-muted">Your tutor will share feedback here.</p>
         </Card>
       </div>
 
       <div className="mt-8 mb-4 flex items-end justify-between gap-3">
-        <h2 className="font-display text-2xl font-semibold">Your learning adventure</h2>
-        <Link href="/student/learning" className="text-sm font-semibold text-[#2457c5]">
+        <h2 className="font-display lg:text-3xl text-2xl font-semibold">Your learning adventure</h2>
+        <Link href="/student/learning" className="text-base font-semibold text-[#2457c5]">
           View curriculum →
         </Link>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         {courses.map((course) => (
-          <CourseCard
-            key={course.id}
-            course={course}
-            done={course.id === "word" ? state.wordDone : course.done}
-            href={course.id === "word" ? "/student/learning" : "/student/learning"}
-            action={course.id === "word" ? "Continue →" : "Explore →"}
-          />
+          <CourseCard key={course.id} course={course} href="/student/learning" />
         ))}
       </div>
 
-      <div className="mt-4 rounded-card bg-[#e7f2ff] px-5 py-4">
+      {/* <div className="mt-4 rounded-card bg-[#e7f2ff] px-5 py-4">
         <p className="text-sm font-semibold text-[#2457c5]">Day 365 · Year in Review</p>
         <p className="mt-1 text-sm text-muted">Look back at everything you&apos;ve learned and celebrate your own journey.</p>
-      </div>
+      </div> */}
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <Card>
@@ -133,6 +126,18 @@ export const DashboardView = ({ user }: { user: SessionUser }) => {
         </Card>
       </div>
       <PortalFooter />
+      <Modal open={streakOpen} onOpenChange={setStreakOpen} title="How streaks work">
+        <p className="text-base leading-7 text-ink">
+          Streaks are awarded when you show up consistently and complete your daily lesson.
+        </p>
+        <p className="mt-3 text-base leading-7 text-ink">Your current streak for this week is {streak.progress}/7.</p>
+        <div className="mt-5">
+          <StreakFireRow days={streak.days} />
+        </div>
+        <Button className="mt-6" onClick={() => setStreakOpen(false)}>
+          Got it
+        </Button>
+      </Modal>
     </div>
   );
 };
