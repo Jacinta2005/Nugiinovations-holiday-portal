@@ -38,31 +38,31 @@ const patches = [
   "M176 66 C187 57 205 62 208 74 C200 79 192 75 186 83 C179 81 172 76 176 66 Z",
 ];
 
-const Planet = () => (
+const Planet = ({ id = "planet", label = true }: { id?: string; label?: boolean }) => (
   <svg viewBox="0 0 280 216" className="w-full overflow-visible">
     <defs>
-      <linearGradient id="planet-body" x1="0" y1="0" x2="0" y2="1">
+      <linearGradient id={`${id}-body`} x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stopColor="#b54fd1" />
         <stop offset="100%" stopColor="#e52fff" />
       </linearGradient>
-      <radialGradient id="planet-light" cx="32%" cy="26%" r="70%">
+      <radialGradient id={`${id}-light`} cx="32%" cy="26%" r="70%">
         <stop offset="0%" stopColor="#ffffff" stopOpacity="0.28" />
         <stop offset="60%" stopColor="#ffffff" stopOpacity="0" />
       </radialGradient>
-      <clipPath id="planet-clip">
+      <clipPath id={`${id}-clip`}>
         <circle cx={C.x} cy={C.y} r={PLANET_R} />
       </clipPath>
-      <clipPath id="ring-front">
+      <clipPath id={`${id}-ring-front`}>
         <rect x="-20" y={C.y} width="320" height="140" />
       </clipPath>
-      <filter id="soft-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <filter id={`${id}-glow`} x="-50%" y="-50%" width="200%" height="200%">
         <feGaussianBlur stdDeviation="2.4" result="blur" />
         <feMerge>
           <feMergeNode in="blur" />
           <feMergeNode in="SourceGraphic" />
         </feMerge>
       </filter>
-      <filter id="planet-halo" x="-50%" y="-50%" width="200%" height="200%">
+      <filter id={`${id}-halo`} x="-50%" y="-50%" width="200%" height="200%">
         <feGaussianBlur stdDeviation="9" />
       </filter>
       {/* Gentle sway of the ring. Both halves use the same animation so they stay joined. */}
@@ -83,16 +83,16 @@ const Planet = () => (
     </defs>
 
     {/* Back half of the ring (the planet covers it where they overlap) */}
-    <g className="planet-ring" transform={`rotate(${RING.tilt} ${C.x} ${C.y})`} filter="url(#soft-glow)">
+    <g className="planet-ring" transform={`rotate(${RING.tilt} ${C.x} ${C.y})`} filter={`url(#${id}-glow)`}>
       <ellipse cx={C.x} cy={C.y} rx={RING.rx} ry={RING.ry} fill="none" stroke="#f3d27a" strokeWidth="3" />
     </g>
 
     {/* Purple glow around the planet */}
-    <circle cx={C.x} cy={C.y} r={PLANET_R + 4} fill="#c64bff" opacity="0.55" filter="url(#planet-halo)" />
+    <circle cx={C.x} cy={C.y} r={PLANET_R + 4} fill="#c64bff" opacity="0.55" filter={`url(#${id}-halo)`} />
 
     {/* The planet */}
-    <g clipPath="url(#planet-clip)">
-      <circle cx={C.x} cy={C.y} r={PLANET_R} fill="url(#planet-body)" />
+    <g clipPath={`url(#${id}-clip)`}>
+      <circle cx={C.x} cy={C.y} r={PLANET_R} fill={`url(#${id}-body)`} />
       {patches.map((d) => (
         <g key={d}>
           <path d={d} fill="#e2c6f6" opacity="0.85" />
@@ -101,13 +101,13 @@ const Planet = () => (
       ))}
       <path d="M92 50 C118 66 150 56 176 64 C190 68 200 62 208 56" fill="none" stroke="#f3a8fb" strokeWidth="1.6" opacity="0.5" />
       <path d="M150 40 C160 56 174 60 198 60" fill="none" stroke="#f3a8fb" strokeWidth="1.4" opacity="0.45" />
-      <circle cx={C.x} cy={C.y} r={PLANET_R} fill="url(#planet-light)" />
+      <circle cx={C.x} cy={C.y} r={PLANET_R} fill={`url(#${id}-light)`} />
     </g>
     <circle cx={C.x} cy={C.y} r={PLANET_R - 0.5} fill="none" stroke="#f6b6ff" strokeOpacity="0.35" strokeWidth="1" />
 
     {/* Front half of the ring, with its little moons */}
-    <g className="planet-ring" transform={`rotate(${RING.tilt} ${C.x} ${C.y})`} filter="url(#soft-glow)">
-      <g clipPath="url(#ring-front)">
+    <g className="planet-ring" transform={`rotate(${RING.tilt} ${C.x} ${C.y})`} filter={`url(#${id}-glow)`}>
+      <g clipPath={`url(#${id}-ring-front)`}>
         <ellipse cx={C.x} cy={C.y} rx={RING.rx} ry={RING.ry} fill="none" stroke="#f3d27a" strokeWidth="3" />
       </g>
       {beads.map(([deg, r]) => {
@@ -116,44 +116,53 @@ const Planet = () => (
       })}
     </g>
 
-    <text
-      textAnchor="middle"
-      className="font-display font-semibold"
-      fill="#ffffff"
-      stroke="#6a1f8f"
-      strokeOpacity="0.35"
-      strokeWidth="3"
-      paintOrder="stroke"
-      fontSize="22"
-    >
-      <tspan x={C.x} y={C.y - 28}>
-        Ready,
-      </tspan>
-      <tspan x={C.x} y={C.y - 1}>
-        set, grow!
-      </tspan>
-    </text>
+    {label && (
+      <text
+        textAnchor="middle"
+        className="font-display font-semibold"
+        fill="#ffffff"
+        stroke="#6a1f8f"
+        strokeOpacity="0.35"
+        strokeWidth="3"
+        paintOrder="stroke"
+        fontSize="22"
+      >
+        <tspan x={C.x} y={C.y - 28}>
+          Ready,
+        </tspan>
+        <tspan x={C.x} y={C.y - 1}>
+          set, grow!
+        </tspan>
+      </text>
+    )}
   </svg>
 );
 
 export const ClassPicker = () => (
-  <div className="flex min-h-screen flex-col bg-[#f6f4ef] text-ink">
+  <div className="relative flex min-h-screen flex-col bg-[#f6f4ef] text-ink">
+    {/* Small decorative planet in the bottom-left corner. Very wide screens only, where it has
+        room beside the class cards. */}
+    <div className="pointer-events-none absolute bottom-24 left-12 hidden w-[160px] 2xl:block" aria-hidden>
+      <Planet id="planet-small" label={false} />
+    </div>
     <header className="relative overflow-hidden bg-ink text-white">
       {/* Logo sits at the page's left edge, outside the centred content column. */}
       <div className="flex items-center px-5 pt-6 md:px-10 lg:px-16">
         <Logo src="/NI.png" className="h-11 px-0 md:h-12" />
       </div>
       <div className="relative mx-auto max-w-6xl px-5 pt-6 pb-28 md:px-10 md:pb-32 lg:pt-14">
-        <h1 className="max-w-xl font-display text-5xl leading-[1.02] font-semibold md:text-6xl">
-          Holiday program
-          <span className="block text-gold">portal.</span>
+        {/* One line on desktop; phones may wrap because the line is wider than the screen. */}
+        <h1 className="font-display text-5xl leading-[1.05] font-semibold md:text-6xl lg:whitespace-nowrap">
+          Holiday program <span className="text-gold">portal.</span>
         </h1>
         <p className="mt-3 max-w-md text-base text-white/75 md:text-lg">Your next big adventure starts with your class.</p>
-        <div className="pointer-events-none absolute top-0 right-6 hidden w-[250px] lg:block" aria-hidden>
-          <Spark className="absolute -top-1 left-10 size-6 text-gold" />
-          <Spark className="absolute right-2 bottom-1 size-4 text-[#d9ccf7]" />
-          <Planet />
-        </div>
+      </div>
+      {/* Planet sits near the page's right edge (mirroring the logo on the left).
+          Only on wide screens, where it can't run into the one-line heading. */}
+      <div className="pointer-events-none absolute top-10 right-16 hidden w-[250px] xl:block" aria-hidden>
+        <Spark className="absolute -top-1 left-10 size-6 text-gold" />
+        <Spark className="absolute right-2 bottom-1 size-4 text-[#d9ccf7]" />
+        <Planet />
       </div>
     </header>
 
@@ -182,10 +191,13 @@ export const ClassPicker = () => (
       })}
     </div>
 
-    <footer className="mx-auto mt-auto w-full max-w-6xl px-5 pt-10 pb-6 md:px-10">
-      <div className="flex flex-col gap-3 border-t border-[#e6e1d6] pt-5 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
-        <p>Small steps today. Big discoveries tomorrow.</p>
-        <p>Need a hand? Ask your tutor.</p>
+    {/* Full-width divider; the two texts sit at the page edges, lined up with the logo and planet. */}
+    <footer className="mt-auto w-full pt-10">
+      <div className="border-t border-[#e6e1d6]">
+        <div className="flex flex-col gap-3 px-5 pt-5 pb-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between md:px-10 lg:px-16">
+          <p>Small steps today. Big discoveries tomorrow.</p>
+          <p>Need a hand? Ask your tutor.</p>
+        </div>
       </div>
     </footer>
   </div>
