@@ -9,6 +9,7 @@ import { streakWindow } from "@/lib/portal/streak";
 import { useLearning } from "@/components/portal/LearningState";
 import { CourseCard } from "@/components/portal/CourseCard";
 import { StreakFireRow } from "@/components/portal/StreakFires";
+import { TodayLessonArt } from "@/components/portal/TodayLessonArt";
 import { PageIntro, PortalFooter } from "@/components/portal/ClassPreview";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -34,17 +35,25 @@ export const DashboardView = ({ user }: { user: SessionUser }) => {
           <p className="text-[11px] font-bold tracking-[0.16em] text-[#2457c5]">TODAY&apos;S LEARNING</p>
           <Badge className="bg-white text-[#2457c5]">{inProgress ? "In progress" : "Complete"}</Badge>
         </div>
-        <h2 className="mt-4 max-w-xl font-display text-3xl font-semibold md:text-4xl">Work smarter with Word shortcut keys</h2>
-        <p className="mt-3 text-sm text-muted">Microsoft Word · Week 4 · Day 24 · 15 minutes</p>
-        <p className="mt-2 max-w-xl text-sm text-ink">Copy, paste and undo. Three little shortcuts for your next big idea.</p>
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Button
-            href={inProgress ? "/student/lessons/24" : "/student/lessons/24/quiz/results"}
-            className="bg-[#3b6fe0] text-white hover:bg-[#2f62cc]"
-          >
-            {inProgress ? "Continue Today's Lesson" : "Review today's quiz"} <ArrowRight className="size-4" />
-          </Button>
-          {/* <p className="text-sm text-muted">Read → Practice → 5-question quiz</p> */}
+        {/* Text on the left; on wide screens the animated robot scene sits on the right. */}
+        <div className="xl:flex xl:items-center xl:gap-8">
+          <div className="min-w-0 flex-1">
+            <h2 className="mt-4 max-w-xl font-display text-3xl font-semibold md:text-4xl">Work smarter with Word shortcut keys</h2>
+            <p className="mt-3 text-sm text-muted">Microsoft Word · Week 4 · Day 24 · 15 minutes</p>
+            <p className="mt-2 max-w-xl text-sm text-ink">Copy, paste and undo. Three little shortcuts for your next big idea.</p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Button
+                href={inProgress ? "/student/lessons/24" : "/student/lessons/24/quiz/results"}
+                className="bg-[#3b6fe0] text-white hover:bg-[#2f62cc]"
+              >
+                {inProgress ? "Continue Today's Lesson" : "Review today's quiz"} <ArrowRight className="size-4" />
+              </Button>
+              {/* <p className="text-sm text-muted">Read → Practice → 5-question quiz</p> */}
+            </div>
+          </div>
+          <div className="hidden w-[320px] shrink-0 xl:mr-4 xl:block 2xl:mr-10 2xl:w-[400px]">
+            <TodayLessonArt />
+          </div>
         </div>
       </section>
 
