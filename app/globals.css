@@ -87,8 +87,46 @@
   animation: streak-burn 1.1s ease-in-out infinite;
 }
 
+/* Earned flame mascots: the tips change shape in the SVG itself; this adds the slight
+   uneven rise-and-settle and brightness flicker of a real flame. The feet stay planted. */
+@keyframes streak-flicker {
+  0%,
+  100% {
+    transform: scale(1, 1);
+    filter: brightness(1);
+  }
+  22% {
+    transform: scale(0.99, 1.03);
+    filter: brightness(1.06);
+  }
+  41% {
+    transform: scale(1.01, 0.99);
+    filter: brightness(0.98);
+  }
+  63% {
+    transform: scale(0.99, 1.025);
+    filter: brightness(1.08);
+  }
+  82% {
+    transform: scale(1, 1.005);
+    filter: brightness(1);
+  }
+}
+
+.streak-fire-flicker {
+  transform-origin: center bottom;
+  animation: streak-flicker 1.7s ease-in-out infinite;
+}
+
+/* Days not reached yet: the same mascot, faded and grey. */
+.streak-fire-waiting {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .streak-fire-active {
+  .streak-fire-active,
+  .streak-fire-flicker {
     animation: none;
   }
 }
