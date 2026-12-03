@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
-import { ClassPicker } from "@/components/portal/ClassPicker";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Holiday program portal",
+const LoginPage = () => {
+  redirect("/");
 };
-
-const LoginPage = () => <ClassPicker />;
 
 export default LoginPage;

@@ -28,7 +28,7 @@ export const BaronHomeView = ({ child }: { child: BaronChild }) => {
       </div>
       <BaronPageHeader
         title={`Hello, ${child.name}!`}
-        backHref="/student/who"
+        hideBack
         speakText={task}
         leading={
           <img
@@ -73,29 +73,6 @@ export const BaronHomeView = ({ child }: { child: BaronChild }) => {
             My adventure
           </Link>
         </div>
-        <Link
-          href="/student/together"
-          className="baron-interactive flex w-36 flex-col items-center gap-1"
-          onClick={() => {
-            unlockBaronAudio();
-            playBaronSfx("garden");
-          }}
-        >
-          <img src="/baron/icons/flower.svg" alt="" className="h-[160px] w-auto object-contain" />
-          <span className="baron-display text-lg font-semibold">Garden</span>
-          <span className="text-sm font-black">
-            {Math.min(
-              50,
-              progress.stars +
-                progress.completedStages.length * 3 +
-                progress.knownWords.length * 2 +
-                progress.creations.length * 2 +
-                progress.teamPetals +
-                (progress.lessonComplete ? 5 : 0),
-            )}
-            /50
-          </span>
-        </Link>
       </div>
     </div>
   );

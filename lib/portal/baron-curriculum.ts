@@ -4,7 +4,6 @@
  */
 
 export type BaronScreenId =
-  | "who-playing"
   | "add-child"
   | "home"
   | "my-adventure"
@@ -20,7 +19,6 @@ export type BaronScreenId =
   | "picture-words"
   | "my-creations"
   | "my-treasures"
-  | "growing-garden"
   | "my-progress"
   | "certificate"
   | "settings"
@@ -68,7 +66,6 @@ export const baronScreens: {
   href: string;
   group: "family" | "journey" | "lesson" | "collection" | "grownup" | "support";
 }[] = [
-  { id: "who-playing", title: "Who's playing?", href: "/student/who", group: "family" },
   { id: "add-child", title: "Add a child", href: "/student/add-child", group: "family" },
   { id: "home", title: "Home", href: "/student", group: "journey" },
   { id: "my-adventure", title: "My adventure", href: "/student/adventure", group: "journey" },
@@ -87,7 +84,6 @@ export const baronScreens: {
   { id: "picture-words", title: "Picture words", href: "/student/picture-words", group: "collection" },
   { id: "my-creations", title: "My Creations", href: "/student/creations", group: "collection" },
   { id: "my-treasures", title: "My treasures", href: "/student/chest", group: "collection" },
-  { id: "growing-garden", title: "Our growing garden", href: "/student/together", group: "collection" },
   { id: "my-progress", title: "My progress", href: "/student/progress", group: "journey" },
   { id: "certificate", title: "Certificate", href: "/student/certificate", group: "journey" },
   { id: "settings", title: "Settings", href: "/student/settings", group: "grownup" },

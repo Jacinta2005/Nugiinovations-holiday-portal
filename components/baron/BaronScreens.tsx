@@ -22,5 +22,4 @@ export {
   TreasureTrailView,
   YouDidItView,
   PictureWordsView,
-  GrowingGardenView,
 } from "@/components/baron/BaronLessonScreens";

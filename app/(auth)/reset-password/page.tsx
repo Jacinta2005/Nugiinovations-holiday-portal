@@ -31,7 +31,7 @@ const ResetPasswordPage = () => {
         <Button type="submit" full size="lg" className="mt-5">
           Save password
         </Button>
-        <Button href="/login" variant="secondary" full className="mt-3">
+        <Button href="/" variant="secondary" full className="mt-3">
           Back to sign in
         </Button>
       </form>

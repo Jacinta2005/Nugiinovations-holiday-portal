@@ -641,7 +641,7 @@ export const BaronSettingsView = () => {
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             {[
-              { href: "/student/who", label: "Manage children", blurb: "Add, edit, or remove" },
+              { href: "/student/add-child", label: "Manage children", blurb: "Add or edit explorers" },
               { href: "/student/parent", label: "Tips & printables", blurb: "Grown-up check" },
               { href: "/student/parent/progress", label: "Progress", blurb: "Stars and skills" },
             ].map((item) => (
@@ -1037,7 +1037,7 @@ export const BaronWelcomeBackView = ({ child }: { child: BaronChild }) => {
     <div className="relative z-10 flex flex-1 flex-col">
       {/* Header */}
       <div className="relative flex h-[56px] w-full shrink-0 items-center">
-        <BaronSecondaryButton href="/student/who" className="relative z-10 w-[112px]">
+        <BaronSecondaryButton href="/student" className="relative z-10 w-[112px]">
           Back
         </BaronSecondaryButton>
         <h1 className="pointer-events-none absolute inset-x-0 text-center baron-display text-2xl font-semibold text-[var(--baron-midnight)] md:text-[28px]">

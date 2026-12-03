@@ -42,13 +42,8 @@ export const homeForRole = (role: UserType) => {
   return "/student";
 };
 
-/** Post-login home, including Baron child picker. */
-export const homeForSession = (session: SessionUser) => {
-  if (session.role === UserType.STUDENT && session.classTier === "BARON") {
-    return "/student/who";
-  }
-  return homeForRole(session.role);
-};
+/** Post-login home. */
+export const homeForSession = (session: SessionUser) => homeForRole(session.role);
 
 export const canAccessPath = (role: UserType, pathname: string) => {
   if (pathname.startsWith("/student")) return role === UserType.STUDENT;

@@ -107,7 +107,7 @@ const deriveAdventureIsland = (parsed: Partial<BaronChildProgress>): number => {
   if (isStageDone(done, "treasure-trail")) n = Math.max(n, 5);
   if (isStageDone(done, "quiz") || parsed.quizScore || parsed.lessonComplete) n = Math.max(n, 6);
   if (parsed.lessonComplete) n = Math.max(n, 8);
-  return Math.min(15, n);
+  return Math.min(14, n);
 };
 
 type BaronLearningContextValue = {
@@ -360,8 +360,6 @@ export const BaronLearningProvider = ({
       ...current,
       teamPetals: Math.min(5, current.teamPetals + 1),
       stars: current.stars + 1,
-      adventureIsland:
-        current.adventureIsland === 14 ? 15 : current.adventureIsland,
     }));
   };
 

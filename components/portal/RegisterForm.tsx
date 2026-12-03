@@ -63,10 +63,10 @@ export const RegisterForm = () => (
         <p>Classes: {registerClassOptions.map((option) => option.label).join(" · ")}</p>
       </div>
     )}
-    <Button href="/login" variant="secondary" full className="mt-6">
+    <Button href="/" variant="secondary" full className="mt-6">
       Back to sign in
     </Button>
-    <Link href="/login" className="sr-only">
+    <Link href="/" className="sr-only">
       Sign in
     </Link>
   </form>

@@ -1,12 +1,11 @@
 import { redirect } from "next/navigation";
-import { WhoPlayingView } from "@/components/baron/WhoPlayingView";
 import { requireRole } from "@/lib/portal/get-session";
 import { UserType } from "@/lib/types/users";
 
+/** Who's playing was removed — keep the route as a soft redirect. */
 const WhoPlayingPage = async () => {
-  const session = await requireRole(UserType.STUDENT);
-  if (session.classTier !== "BARON") redirect("/student");
-  return <WhoPlayingView />;
+  await requireRole(UserType.STUDENT);
+  redirect("/student");
 };
 
 export default WhoPlayingPage;

@@ -14,7 +14,7 @@ export const getSession = async (): Promise<SessionUser | null> => {
 
 export const requireRole = async (role: UserType) => {
   const session = await getSession();
-  if (!session) redirect("/login");
+  if (!session) redirect("/");
   if (session.role !== role) redirect(session.role === UserType.TUTOR ? "/tutor" : session.role === UserType.ADMIN ? "/admin" : "/student");
   return session;
 };

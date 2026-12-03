@@ -6,11 +6,13 @@ const publicPaths = ["/login", "/register", "/forgot-password", "/reset-password
 export const middleware = (request: NextRequest) => {
   const { pathname } = request.nextUrl;
   const session = parseSession(request.cookies.get("portal_session")?.value);
-  const isPublic = publicPaths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+  const isPublic =
+    pathname === "/" ||
+    publicPaths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
 
-  if (!session && !isPublic && pathname !== "/") {
+  if (!session && !isPublic) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    url.pathname = "/";
     return NextResponse.redirect(url);
   }
 
@@ -29,12 +31,6 @@ export const middleware = (request: NextRequest) => {
   if (session && !canAccessPath(session.role, pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = homeForRole(session.role);
-    return NextResponse.redirect(url);
-  }
-
-  if (!session && pathname.startsWith("/dashboard")) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/login";
     return NextResponse.redirect(url);
   }
 

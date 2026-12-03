@@ -4,9 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack -p 3001",
-    "build": "next build --turbopack",
-    "build:staging": "next build --turbopack",
-    "build:prod": "next build --turbopack",
+    "build": "next build",
+    "build:staging": "next build",
+    "build:prod": "next build",
     "start": "next start",
     "test": "vitest",
     "test:watch": "vitest --watch",

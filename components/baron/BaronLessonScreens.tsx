@@ -97,7 +97,7 @@ export const MeetTheComputerView = () => {
   );
 };
 
-/** 15 stepping-stone islands — serpentine path like the Figma map. */
+/** Stepping-stone islands — serpentine path like the Figma map. */
 const ADVENTURE_ISLANDS = [
   { n: 1, href: "/student/lessons/hello-computer/watch", label: "Watch" },
   { n: 2, href: "/student/lessons/hello-computer/tap-computer", label: "Tap" },
@@ -113,16 +113,17 @@ const ADVENTURE_ISLANDS = [
   { n: 12, href: "/student/picture-words", label: "Picture words" },
   { n: 13, href: "/student/creations", label: "Creations" },
   { n: 14, href: "/student/chest", label: "Treasures" },
-  { n: 15, href: "/student/together", label: "Garden" },
 ] as const;
+
+const ADVENTURE_ISLAND_COUNT = ADVENTURE_ISLANDS.length;
 
 export const IslandAdventureView = ({ child }: { child: BaronChild }) => {
   const router = useRouter();
   const { progress } = useBaronLearning();
 
   // Complete island N → unlock N+1. adventureIsland = highest finished.
-  const completed = Math.min(15, Math.max(0, progress.adventureIsland || 0));
-  const playHere = Math.min(15, completed + 1);
+  const completed = Math.min(ADVENTURE_ISLAND_COUNT, Math.max(0, progress.adventureIsland || 0));
+  const playHere = Math.min(ADVENTURE_ISLAND_COUNT, completed + 1);
 
   const islandState = (n: number): "finished" | "play" | "locked" => {
     if (n <= completed) return "finished";
@@ -133,7 +134,7 @@ export const IslandAdventureView = ({ child }: { child: BaronChild }) => {
   const gridOrder = [
     [1, 2, 3, 4, 5],
     [10, 9, 8, 7, 6],
-    [11, 12, 13, 14, 15],
+    [11, 12, 13, 14],
   ];
 
   return (
@@ -1136,173 +1137,6 @@ export const PictureWordsView = () => {
         </div>
         <BaronPrimaryButton href="/student" className="w-[200px] md:w-[240px]">
           Done
-        </BaronPrimaryButton>
-      </div>
-    </div>
-  );
-};
-
-const GARDEN_GOAL = 50;
-
-/** Progress points from stars, stages, words, and petals — shown as the garden meter. */
-const gardenScore = (progress: {
-  stars: number;
-  completedStages: string[];
-  knownWords: string[];
-  creations: string[];
-  teamPetals: number;
-  lessonComplete: boolean;
-}) => {
-  const stagePts = progress.completedStages.length * 3;
-  const wordPts = progress.knownWords.length * 2;
-  const creationPts = progress.creations.length * 2;
-  const petalPts = progress.teamPetals;
-  const lessonBonus = progress.lessonComplete ? 5 : 0;
-  return Math.min(
-    GARDEN_GOAL,
-    progress.stars + stagePts + wordPts + creationPts + petalPts + lessonBonus,
-  );
-};
-
-export const GrowingGardenView = () => {
-  const { progress, currentStage } = useBaronLearning();
-  const score = gardenScore(progress);
-  const pct = Math.round((score / GARDEN_GOAL) * 100);
-  const bloomCount = Math.min(5, Math.max(1, Math.ceil((score / GARDEN_GOAL) * 5)));
-  const full = score >= GARDEN_GOAL;
-  const continueHref = progress.lessonComplete
-    ? "/student/map"
-    : stagePath(lesson.id, currentStage as never);
-
-  // Growing curve — each bloom a different height so the bed feels alive
-  const blooms = [
-    { label: "Watch", h: 118, sprout: 54 },
-    { label: "Tap", h: 142, sprout: 58 },
-    { label: "Draw", h: 168, sprout: 62 },
-    { label: "Star", h: 152, sprout: 56 },
-    { label: "Quiz", h: 186, sprout: 64 },
-  ];
-
-  return (
-    <div className="relative z-10 flex min-h-0 flex-1 flex-col">
-      <BaronPageHeader
-        title="Our growing garden"
-        backHref="/student"
-        speakText={`Our growing garden. We grow together. You have ${score} out of ${GARDEN_GOAL} progress points. Every try helps. Keep growing!`}
-      />
-
-      <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center gap-5 px-3 py-3 md:gap-7 md:py-4">
-        {/* Garden sign — progress with personality */}
-        <div className="relative z-10 flex w-full max-w-[460px] flex-col items-center">
-          <div className="w-full rounded-[26px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-sunshine)] px-5 py-4 shadow-[0_5px_0_0_var(--baron-shadow)] md:rounded-[30px] md:px-6 md:py-5">
-            <p className="baron-display text-center text-xl font-semibold text-[var(--baron-midnight)] md:text-2xl">
-              We grow together
-            </p>
-            <div className="relative mt-3 flex h-11 items-center overflow-hidden rounded-full border-[3px] border-[var(--baron-midnight)] bg-white">
-              <div
-                className="absolute inset-y-0 left-0 bg-[var(--baron-mint)] transition-all duration-700"
-                style={{ width: `${Math.max(pct, 12)}%` }}
-              />
-              <div className="relative z-10 ml-auto mr-1.5 flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5">
-                <img src="/baron/icons/flower.svg?v=2" alt="" className="h-5 w-auto object-contain" />
-                <span className="text-sm font-black tabular-nums text-[var(--baron-midnight)]">
-                  {score} / {GARDEN_GOAL}
-                </span>
-              </div>
-            </div>
-            {full ? (
-              <p className="mt-2 text-center text-sm font-black text-[var(--baron-midnight)]">Garden complete!</p>
-            ) : null}
-          </div>
-          <div className="h-8 w-4 rounded-b-md bg-[var(--baron-midnight)]" aria-hidden />
-        </div>
-
-        {/* Hero: Pixel cheers beside a living flower bed */}
-        <div className="relative z-10 flex w-full max-w-4xl flex-col items-center gap-4 sm:flex-row sm:items-end sm:justify-center sm:gap-6 md:gap-10">
-          <div className="flex flex-col items-center gap-2">
-            <div className="relative rounded-[20px] border-[3px] border-[var(--baron-midnight)] bg-white px-4 py-2 shadow-[0_4px_0_0_rgba(38,52,81,0.1)]">
-              <p className="text-sm font-black text-[var(--baron-midnight)] md:text-base">
-                <span className="mr-1 text-[#e86b8a]" aria-hidden>
-                  ♡
-                </span>
-                Every try helps
-              </p>
-              <span
-                className="absolute -bottom-2 left-1/2 size-3 -translate-x-1/2 rotate-45 border-b-[3px] border-r-[3px] border-[var(--baron-midnight)] bg-white"
-                aria-hidden
-              />
-            </div>
-            <Pixel size="lg" className="!h-[190px] !w-[200px] md:!h-[230px] md:!w-[244px]" />
-          </div>
-
-          <div className="relative w-full max-w-md">
-            {/* Soft trail behind the bed */}
-            <img
-              src="/baron/scenery/trail.svg"
-              alt=""
-              className="pointer-events-none absolute -bottom-1 left-1/2 h-14 w-[120%] -translate-x-1/2 object-contain opacity-80"
-            />
-
-            <div className="relative z-10 flex flex-col items-center">
-              <div className="flex items-end justify-center gap-1 px-2 sm:gap-2 md:gap-3">
-                {blooms.map((bloom, i) => {
-                  const grown = i < bloomCount;
-                  const height = grown ? bloom.h : bloom.sprout;
-                  return (
-                    <div key={bloom.label} className="flex w-[56px] flex-col items-center sm:w-[64px] md:w-[72px]">
-                      <div
-                        className={cn("flex items-end justify-center", grown && "baron-bounce-soft")}
-                        style={{ height: bloom.h, animationDelay: `${i * 0.14}s` }}
-                      >
-                        <img
-                          src="/baron/icons/flower.svg?v=2"
-                          alt=""
-                          className={cn(
-                            "w-full max-w-[70px] object-contain object-bottom transition-all duration-500",
-                            !grown && "opacity-40 grayscale",
-                          )}
-                          style={{ height }}
-                        />
-                      </div>
-                      <span
-                        className={cn(
-                          "mt-1 text-[11px] font-extrabold md:text-xs",
-                          grown ? "text-[var(--baron-midnight)]" : "text-[var(--baron-midnight)]/40",
-                        )}
-                      >
-                        {bloom.label}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Soil mound — plants the stems into the world */}
-              <svg
-                className="relative z-0 -mt-1 w-[min(100%,380px)]"
-                viewBox="0 0 380 28"
-                fill="none"
-                aria-hidden
-              >
-                <ellipse cx="190" cy="18" rx="178" ry="12" fill="#C6F4D6" stroke="#263451" strokeWidth="3" />
-                <ellipse cx="190" cy="16" rx="150" ry="7" fill="#9ED9B8" opacity="0.55" />
-              </svg>
-
-              <img
-                src="/baron/devices/computer.svg"
-                alt=""
-                className="absolute -left-1 bottom-6 size-11 opacity-95 md:-left-3 md:size-12"
-              />
-            </div>
-          </div>
-        </div>
-
-        <BaronPrimaryButton
-          href={continueHref}
-          className="relative z-10 h-[56px] w-[min(100%,300px)] text-lg md:w-[320px]"
-          sound="garden"
-        >
-          {full ? "See your map" : "Keep growing"}
         </BaronPrimaryButton>
       </div>
     </div>

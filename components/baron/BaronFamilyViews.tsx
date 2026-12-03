@@ -274,14 +274,14 @@ export const AddChildView = () => {
         stars: 0,
       });
     }
-    router.push("/student/who");
+    router.push("/student");
   };
 
   return (
     <div className="flex flex-1 flex-col gap-6">
       <BaronPageHeader
         title={editing ? "Edit child" : "Add a child"}
-        backHref="/student/who"
+        backHref="/student/settings"
         speakText={
           editing
             ? `Edit ${editing.name}. Change the name, avatar, or colour.`

@@ -31,7 +31,7 @@ export const ClassSignIn = ({ tier }: { tier: ClassTier }) => {
 
       <section className="flex flex-col px-4 py-5 sm:px-6 sm:py-7 md:px-12 md:py-8 lg:min-h-0 lg:overflow-y-auto lg:px-16">
         <div className="flex items-center justify-between gap-4">
-          <Link href="/login" className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-ink">
+          <Link href="/" className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-ink">
             <ArrowLeft className="size-4" />
             All classes
           </Link>

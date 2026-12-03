@@ -45,7 +45,7 @@ export const signOut = async () => {
   const jar = await cookies();
   jar.delete(sessionCookie);
   jar.delete(baronChildCookie);
-  redirect("/login");
+  redirect("/");
 };
 
 export const selectBaronChild = async (childId: string) => {

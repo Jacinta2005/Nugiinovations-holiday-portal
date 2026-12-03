@@ -1,12 +1,11 @@
 import { redirect } from "next/navigation";
-import { GrowingGardenView } from "@/components/baron/BaronScreens";
 import { requireRole } from "@/lib/portal/get-session";
 import { UserType } from "@/lib/types/users";
 
+/** Growing garden was removed — keep the route as a soft redirect. */
 const TogetherPage = async () => {
-  const session = await requireRole(UserType.STUDENT);
-  if (session.classTier !== "BARON") redirect("/student");
-  return <GrowingGardenView />;
+  await requireRole(UserType.STUDENT);
+  redirect("/student");
 };
 
 export default TogetherPage;

@@ -33,7 +33,7 @@ const ForgotPasswordPage = () => {
         <Button type="submit" full size="lg" className="mt-5">
           Request help
         </Button>
-        <Button href="/login" variant="secondary" full className="mt-3">
+        <Button href="/" variant="secondary" full className="mt-3">
           Return to sign in
         </Button>
       </form>

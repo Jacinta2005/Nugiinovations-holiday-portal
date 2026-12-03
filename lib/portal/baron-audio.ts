@@ -1,5 +1,5 @@
 /**
- * Baron playful audio — looping BGM + per-button SFX + celebration cheer.
+ * Baron playful audio — gapless looping BGM (Web Audio) + per-button SFX + celebration cheer.
  * Kept lightweight: no eager preload of the full sound bank or music.
  */
 
@@ -53,7 +53,8 @@ const SRC: Record<BaronSfx, string> = {
 /** Single cheer source — avoid warming multiple large crowd files on every unlock. */
 const CELEBRATE_SRC = "/baron/sounds/cheer-applause.ogg";
 
-const MUSIC_SRC = "/baron/sounds/bg-music.mp3";
+/** Seamless loop asset — designed to crossfade end→start with no quiet gap. */
+const MUSIC_SRC = "/baron/sounds/bg-music-seamless.ogg";
 
 /** Tiny core set only — rest loads on first play. */
 const CORE_SFX: BaronSfx[] = ["click-soft", "click-primary", "click-back", "success", "sparkle"];
@@ -89,12 +90,19 @@ type AudioPrefs = {
 
 let prefs: AudioPrefs = { muted: false, musicMuted: false, volume: 70 };
 const cache = new Map<string, HTMLAudioElement>();
-let musicEl: HTMLAudioElement | null = null;
 let musicWanted = false;
 const musicListeners = new Set<(playing: boolean) => void>();
 
 let audioCtx: AudioContext | null = null;
 let lastCelebrateAt = 0;
+
+/** Web Audio BGM — BufferSource.loop is truly continuous (no HTMLAudio restart gap). */
+let musicBuffer: AudioBuffer | null = null;
+let musicBufferPromise: Promise<AudioBuffer | null> | null = null;
+let musicSource: AudioBufferSourceNode | null = null;
+let musicGain: GainNode | null = null;
+let musicStartedAt = 0;
+let musicOffset = 0;
 
 export const setBaronAudioPrefs = (next: Partial<AudioPrefs>) => {
   prefs = { ...prefs, ...next };
@@ -142,29 +150,135 @@ const getAudio = (sfx: BaronSfx) => {
   return audio;
 };
 
-const getMusic = () => {
-  if (typeof window === "undefined") return null;
-  if (!musicEl) {
-    musicEl = new Audio(MUSIC_SRC);
-    musicEl.loop = true;
-    musicEl.preload = "none";
-    musicEl.volume = 0.28;
+const musicVolume = () => Math.min(0.45, Math.max(0, (prefs.volume / 100) * 0.4));
+
+const ensureMusicGain = (ctx: AudioContext) => {
+  if (!musicGain) {
+    musicGain = ctx.createGain();
+    musicGain.connect(ctx.destination);
   }
-  return musicEl;
+  musicGain.gain.value = musicVolume();
+  return musicGain;
+};
+
+/** Soften codec edge mismatch so BufferSource.loop never clicks. */
+const makeBufferSeamless = (buf: AudioBuffer) => {
+  const fade = Math.min(Math.floor(buf.sampleRate * 0.04), Math.floor(buf.length / 4));
+  if (fade < 8) return buf;
+  for (let ch = 0; ch < buf.numberOfChannels; ch += 1) {
+    const data = buf.getChannelData(ch);
+    for (let i = 0; i < fade; i += 1) {
+      const t = i / fade;
+      const a = data[i];
+      const b = data[data.length - fade + i];
+      const blended = b * (1 - t) + a * t;
+      data[i] = blended;
+      data[data.length - fade + i] = blended;
+    }
+  }
+  return buf;
+};
+
+const loadMusicBuffer = async (ctx: AudioContext): Promise<AudioBuffer | null> => {
+  if (musicBuffer) return musicBuffer;
+  if (!musicBufferPromise) {
+    musicBufferPromise = fetch(MUSIC_SRC)
+      .then((res) => {
+        if (!res.ok) throw new Error(`BGM fetch failed: ${res.status}`);
+        return res.arrayBuffer();
+      })
+      .then((data) => ctx.decodeAudioData(data.slice(0)))
+      .then((buf) => {
+        musicBuffer = makeBufferSeamless(buf);
+        return musicBuffer;
+      })
+      .catch(() => {
+        musicBufferPromise = null;
+        return null;
+      });
+  }
+  return musicBufferPromise;
+};
+
+const stopMusicSource = () => {
+  if (!musicSource) return;
+  try {
+    musicSource.onended = null;
+    musicSource.stop();
+  } catch {
+    /* already stopped */
+  }
+  try {
+    musicSource.disconnect();
+  } catch {
+    /* ignore */
+  }
+  musicSource = null;
+};
+
+const captureMusicOffset = () => {
+  const ctx = audioCtx;
+  if (!ctx || !musicBuffer || !musicSource) {
+    musicOffset = 0;
+    return;
+  }
+  const elapsed = Math.max(0, ctx.currentTime - musicStartedAt);
+  musicOffset = (musicOffset + elapsed) % musicBuffer.duration;
+};
+
+const startMusicSource = async () => {
+  const ctx = getCtx();
+  if (!ctx) return;
+  if (ctx.state === "suspended") {
+    try {
+      await ctx.resume();
+    } catch {
+      /* ignore */
+    }
+  }
+
+  const buffer = await loadMusicBuffer(ctx);
+  if (!buffer || !(musicWanted && !prefs.musicMuted)) return;
+
+  stopMusicSource();
+  const gain = ensureMusicGain(ctx);
+  gain.gain.value = musicVolume();
+
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  source.loop = true;
+  source.loopStart = 0;
+  source.loopEnd = buffer.duration;
+  source.connect(gain);
+  const offset = musicOffset > 0 && musicOffset < buffer.duration ? musicOffset : 0;
+  source.start(0, offset);
+  musicSource = source;
+  musicStartedAt = ctx.currentTime;
+};
+
+const stopAllMusic = () => {
+  captureMusicOffset();
+  stopMusicSource();
 };
 
 export const isBaronMusicPlaying = () => isBaronMusicWanted();
 
 const syncMusicPlayback = () => {
-  const music = getMusic();
-  if (!music) return;
-  music.volume = Math.min(0.45, Math.max(0, (prefs.volume / 100) * 0.4));
-  if (musicWanted && !prefs.musicMuted) {
-    void music.play().then(notifyMusic).catch(() => notifyMusic());
-  } else {
-    music.pause();
+  if (typeof window === "undefined") return;
+  const shouldPlay = musicWanted && !prefs.musicMuted;
+
+  if (!shouldPlay) {
+    stopAllMusic();
     notifyMusic();
+    return;
   }
+
+  if (musicGain) musicGain.gain.value = musicVolume();
+  if (musicSource) {
+    notifyMusic();
+    return;
+  }
+  void startMusicSource().then(notifyMusic);
 };
 
 const getCheerAudio = () => {
@@ -243,14 +357,12 @@ export const playBaronCelebrate = (opts?: { force?: boolean }) => {
 
   const volume = Math.min(1, Math.max(0.75, prefs.volume / 100));
 
-  const music = getMusic();
-  if (music && !music.paused) {
-    const prev = music.volume;
-    music.volume = Math.min(prev, 0.08);
+  if (musicGain && musicSource) {
+    const previous = musicVolume();
+    musicGain.gain.value = Math.min(previous, 0.08);
     window.setTimeout(() => {
-      if (musicWanted && !prefs.musicMuted) {
-        music.volume = Math.min(0.45, Math.max(0, (prefs.volume / 100) * 0.4));
-      }
+      if (!(musicWanted && !prefs.musicMuted) || !musicGain) return;
+      musicGain.gain.value = musicVolume();
     }, 1600);
   }
 
@@ -284,8 +396,7 @@ export const startBaronMusic = () => {
 export const stopBaronMusic = () => {
   musicWanted = false;
   prefs = { ...prefs, musicMuted: true };
-  const music = getMusic();
-  if (music) music.pause();
+  stopAllMusic();
   notifyMusic();
 };
 
