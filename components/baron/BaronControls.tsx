@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import type { BaronStageState } from "@/lib/portal/baron-content";
@@ -228,6 +229,72 @@ export const BaronHeaderActions = ({
 /** Sign out — matches speaker control chrome, with confirm popup. */
 export const BaronLogoutButton = ({ className }: { className?: string }) => {
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const dialog =
+    open && mounted
+      ? createPortal(
+          <div
+            className="fixed inset-0 z-[200] flex items-center justify-center bg-[var(--baron-midnight)]/40 p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="baron-logout-title"
+            onClick={() => {
+              unlockBaronAudio();
+              playBaronSfx("click-soft");
+              setOpen(false);
+            }}
+          >
+            <div
+              className="w-full max-w-sm rounded-[28px] border-[3px] border-[var(--baron-midnight)] bg-white p-5 shadow-[0_8px_0_0_var(--baron-shadow)] md:p-6"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mx-auto flex size-16 items-center justify-center rounded-[20px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-peach)]">
+                <img src="/baron/icons/logout.svg" alt="" className="size-8" />
+              </div>
+              <h2
+                id="baron-logout-title"
+                className="baron-display mt-4 text-center text-2xl font-semibold text-[var(--baron-midnight)]"
+              >
+                Log out?
+              </h2>
+              <p className="mt-2 text-center text-sm font-bold text-[#788295]">
+                You can sign back in anytime to keep playing with Pixel.
+              </p>
+              <div className="mt-5 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+                <form action={signOut}>
+                  <BaronPrimaryButton
+                    type="submit"
+                    className="!h-12 min-w-[150px] text-sm"
+                    onClick={() => {
+                      unlockBaronAudio();
+                      playBaronSfx("click-soft");
+                    }}
+                  >
+                    Yes, log out
+                  </BaronPrimaryButton>
+                </form>
+                <button
+                  type="button"
+                  className="baron-btn-secondary !h-12 min-w-[150px] text-sm"
+                  onClick={() => {
+                    unlockBaronAudio();
+                    playBaronSfx("click-soft");
+                    setOpen(false);
+                  }}
+                >
+                  Stay
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )
+      : null;
 
   return (
     <>
@@ -244,63 +311,7 @@ export const BaronLogoutButton = ({ className }: { className?: string }) => {
       >
         <img src="/baron/icons/logout.svg" alt="" className="size-6" />
       </button>
-
-      {open ? (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--baron-midnight)]/40 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="baron-logout-title"
-          onClick={() => {
-            unlockBaronAudio();
-            playBaronSfx("click-soft");
-            setOpen(false);
-          }}
-        >
-          <div
-            className="w-full max-w-sm rounded-[28px] border-[3px] border-[var(--baron-midnight)] bg-white p-5 shadow-[0_8px_0_0_var(--baron-shadow)] md:p-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mx-auto flex size-16 items-center justify-center rounded-[20px] border-[3px] border-[var(--baron-midnight)] bg-[var(--baron-peach)]">
-              <img src="/baron/icons/logout.svg" alt="" className="size-8" />
-            </div>
-            <h2
-              id="baron-logout-title"
-              className="baron-display mt-4 text-center text-2xl font-semibold text-[var(--baron-midnight)]"
-            >
-              Log out?
-            </h2>
-            <p className="mt-2 text-center text-sm font-bold text-[#788295]">
-              You can sign back in anytime to keep playing with Pixel.
-            </p>
-            <div className="mt-5 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-              <form action={signOut}>
-                <BaronPrimaryButton
-                  type="submit"
-                  className="!h-12 min-w-[150px] text-sm"
-                  onClick={() => {
-                    unlockBaronAudio();
-                    playBaronSfx("click-soft");
-                  }}
-                >
-                  Yes, log out
-                </BaronPrimaryButton>
-              </form>
-              <button
-                type="button"
-                className="baron-btn-secondary !h-12 min-w-[150px] text-sm"
-                onClick={() => {
-                  unlockBaronAudio();
-                  playBaronSfx("click-soft");
-                  setOpen(false);
-                }}
-              >
-                Stay
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+      {dialog}
     </>
   );
 };
