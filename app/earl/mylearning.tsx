@@ -1,7 +1,10 @@
 import { PageBody, PageWrapper } from "@/components/portal/PageFrame";
+import { EarlMyLearningView } from "@/components/earl/EarlMyLearningView";
 
 export const EarlMyLearning = () => (
   <PageWrapper>
-    <PageBody />
+    <PageBody>
+      <EarlMyLearningView />
+    </PageBody>
   </PageWrapper>
 );
