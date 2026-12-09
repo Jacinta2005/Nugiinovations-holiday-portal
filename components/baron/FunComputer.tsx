@@ -46,7 +46,7 @@ export const FunComputer = ({ className, size = "md", interactive = true }: FunC
         <rect x="26.88" y="77.76" width="42.24" height="6.72" rx="3.36" fill="#263451" />
       </svg>
       <span className="baron-computer-sparkle pointer-events-none absolute -right-1 -top-1 text-[var(--baron-sunshine)]">✦</span>
-      <span className="baron-computer-sparkle baron-computer-sparkle-delay pointer-events-none absolute -left-1 top-2 text-[var(--baron-blueberry)]">✦</span>
+      <span className="baron-computer-sparkle newclassname baron-computer-sparkle-delay pointer-events-none absolute -left-1 top-2 text-[var(--baron-blueberry)]">✦</span>
     </span>
   );
 
