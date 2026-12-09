@@ -1,3 +1,4 @@
+
 import { EarlOverview } from "@/app/earl/overview";
 import { ViscountOverview } from "@/app/viscount/overview";
 import { BaronHomeView } from "@/components/baron/BaronHomeView";
@@ -13,7 +14,10 @@ const StudentDashboardPage = async () => {
     return <BaronHomeView child={child} />;
   }
 
-  if (session.classTier === "EARL") return <EarlOverview />;
+  if (session.classTier === "EARL") {
+    return <EarlOverview user={session} />;
+  }
+
   return <ViscountOverview user={session} />;
 };
 
